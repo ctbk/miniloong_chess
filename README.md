@@ -10,10 +10,6 @@ Offline, D-pad-first chess puzzles for the **Miniloong Pocket 1**.
   <a href="docs/images/rating.jpg"><img src="docs/images/rating.jpg" width="240" alt="Puzzle rating screen"></a>
 </p>
 
-Chess pieces: Staunty by sadsnake1, distributed by Lichess under
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-See [third-party credits](THIRD_PARTY.md).
-
 ## Build and run
 
 **Apple Silicon macOS:** If needed, install Apple’s Command Line Tools with

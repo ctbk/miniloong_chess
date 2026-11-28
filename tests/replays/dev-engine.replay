@@ -1,0 +1,21 @@
+# Removed manual-analysis inputs must be inert, even in engine-enabled builds.
+expect animation idle
+expect attempted false
+expect assisted false
+expect engine-eval none
+key e
+axis righttrigger 32000
+expect engine-eval none
+expect attempted false
+expect assisted false
+expect ply 1
+key h
+key e
+axis righttrigger 0
+axis righttrigger 32000
+expect solution-confirmation cancel
+expect engine-eval none
+key Backspace
+key r
+expect animation idle
+expect engine-eval none

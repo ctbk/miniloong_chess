@@ -1,0 +1,10 @@
+{
+  "name": "Pocket Chess",
+  "icon": "icon.png",
+  "version": "v@POCKET_CHESS_VERSION@",
+  "platform": "mlp1",
+  "pak_version": "1.0.0",
+  "min_leaf_version": "0.7.0",
+  "type": "TOOL",
+  "description": "Offline, D-pad-controlled chess puzzles from Lichess."
+}

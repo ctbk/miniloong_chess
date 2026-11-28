@@ -1,0 +1,25 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_tests:
+        description: Run full native UI/idle/100K tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libsqlite3-dev
+      - name: Prepare pinned Stockfish 11 engine bundle
+        run: make stockfish JOBS=2
+      - run: cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Debug -DPOCKET_SANITIZERS=undefined -DPOCKET_FULL_TESTS=${{ github.event_name == 'workflow_dispatch' && inputs.full_tests && 'ON' || 'OFF' }}
+      - run: cmake --build build/cmake --parallel
+      - run: ctest --test-dir build/cmake --output-on-failure

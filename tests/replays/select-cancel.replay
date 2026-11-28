@@ -1,0 +1,18 @@
+# Replay events use SDL names. One command is processed per rendered frame.
+expect puzzle 00sHx
+expect cursor e4
+button dpleft
+expect cursor e4
+button dpleft
+button dpleft
+button dpdown
+button dpdown
+button dpleft
+button dpleft
+expect cursor a2
+button a
+expect selected a2
+button b
+expect selected none
+expect ply 1
+expect solved false

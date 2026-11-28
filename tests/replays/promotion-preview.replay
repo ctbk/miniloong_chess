@@ -1,0 +1,40 @@
+# Synthetic fixture: 7k/P7/8/8/8/8/8/K7 b - - 0 1; h8g8 a7a8n
+key Left
+key Left
+key Left
+key Left
+key Left
+key Up
+key Up
+key Up
+key Return
+key Up
+key Return
+expect promotion q
+expect ply 1
+expect rejected none
+snapshot build/promotion-preview.bmp
+button dpup
+expect promotion q
+button dpright
+expect promotion r
+button b
+expect promotion none
+key Down
+key Return
+key Up
+key Return
+expect promotion q
+key Return
+expect-now rejected-phase returning
+expect solved false
+expect ply 1
+key Down
+key Return
+key Up
+key Return
+button dpleft
+expect promotion n
+button a
+expect solved true
+expect promotion none

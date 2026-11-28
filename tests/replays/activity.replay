@@ -1,0 +1,95 @@
+key-down Tab
+key-up Tab
+expect screen more
+expect-now opening true
+wait 40
+expect-now opening true
+snapshot build/activity-more.bmp
+key Up
+key Up
+key Return
+expect screen calendar
+expect calendar-day none
+expect calendar-stats none
+expect calendar-view solved
+expect calendar-active false
+key x
+expect calendar-view all
+expect calendar-active false
+expect calendar-day none
+expect calendar-stats none
+snapshot build/activity-solved.bmp
+button x
+expect calendar-view solved
+expect calendar-active false
+key Right
+expect calendar-day none
+key Left
+expect calendar-day none
+snapshot build/activity-quilt.bmp
+button dpup
+expect calendar-day none
+key Left
+expect calendar-day none
+key Down
+expect calendar-day none
+button dpright
+expect calendar-day none
+button dpdown
+expect calendar-day none
+button dpup
+expect calendar-day none
+key-down Left
+expect calendar-day none
+wait 8
+expect calendar-day none
+wait 12
+expect calendar-day none
+key-up Left
+wait 20
+expect calendar-day none
+button b
+expect screen more
+key Down
+button a
+expect screen credits
+snapshot build/activity-credits.bmp
+button b
+expect screen more
+key Backspace
+expect screen puzzle
+expect ply 1
+expect assisted false
+expect cursor-visible false
+key d
+expect difficulty hard
+button back
+expect screen more
+key Tab
+expect screen puzzle
+key Tab
+expect screen more
+key Up
+key Return
+expect screen calendar
+button back
+expect screen puzzle
+key y
+expect solution-confirmation cancel
+key Right
+key Right
+key Return
+expect assisted true
+key Tab
+key Return
+expect screen calendar
+expect calendar-view solved
+expect calendar-stats 1 0
+expect calendar-active false
+button x
+expect calendar-view all
+expect calendar-active true
+expect calendar-stats 1 0
+snapshot build/activity-real.bmp
+button x
+expect calendar-active false

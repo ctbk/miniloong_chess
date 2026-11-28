@@ -1,0 +1,5 @@
+#!/bin/sh
+# Explicit local checkpoint: native full tests only; never starts Docker/Colima.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+exec make check-full

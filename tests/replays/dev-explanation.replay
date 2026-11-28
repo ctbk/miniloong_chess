@@ -1,0 +1,117 @@
+# Uses the CMake-generated engine-fixtures/explanation.sqlite3 catalog (00sHx).
+expect animation idle
+expect puzzle 00sHx
+expect wrong-move-mode Take back
+key Tab
+key Down
+key Down
+key Down
+key Return
+expect wrong-move-mode Evaluation + takeback
+key Tab
+# Reveal e4, navigate to a2, then submit the legal wrong move a2b3.
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Up
+key Return
+expect attempted true
+expect assisted false
+expect ply 1
+expect engine-eval explanation
+expect rejected-phase waiting
+expect explanation-presented true
+snapshot build/dev-engine/wrong-move-explanation.bmp
+wait 120
+expect rejected none
+expect ply 1
+expect lastmove e8d7
+expect engine-eval explanation
+# Play the correct continuation: the old explanation survives accepted moves
+# and the final animation, then disappears when the last move lands.
+key x
+expect ply 1
+expect attempted true
+expect assisted false
+expect solved false
+expect themes-visible false
+expect engine-eval explanation
+key Left
+key Down
+key Return
+key Right
+key Right
+key Right
+key Right
+key Up
+key Up
+key Up
+key Up
+key Return
+expect ply 3
+expect engine-eval explanation
+key Right
+key Up
+key Return
+key Up
+key Return
+expect-now engine-eval explanation
+expect engine-eval none
+expect headline Completed
+# Restart clears the explanation but retains this session's setting.
+key r
+expect animation idle
+expect wrong-move-mode Evaluation + takeback
+expect engine-eval none
+# A demonstrated completion has the same retention/clearing behavior.
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Up
+key Return
+expect engine-eval explanation
+wait 120
+key h
+key Right
+key Right
+key Return
+expect engine-eval explanation
+key Return
+expect engine-eval explanation
+key Return
+expect-now engine-eval explanation
+expect engine-eval none
+expect headline Completed
+key r
+expect animation idle
+expect engine-eval none
+# Restart while a second comparison is running must cancel the worker/held move.
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Up
+key Return
+key-down r
+key-up r
+expect animation idle
+expect rejected none
+expect engine-eval none
+expect attempted false

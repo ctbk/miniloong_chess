@@ -1,0 +1,138 @@
+{
+  "vendor/qrcodegen.hpp": {
+    "url": "https://raw.githubusercontent.com/nayuki/QR-Code-generator/720f62bddb7226106071d4728c292cb1df519ceb/cpp/qrcodegen.hpp",
+    "sha256": "b779c3b156cf7a57ce789d6fee4fc991ccc2913774d26c909d22bb8f26b2a793"
+  },
+  "vendor/qrcodegen.cpp": {
+    "url": "https://raw.githubusercontent.com/nayuki/QR-Code-generator/720f62bddb7226106071d4728c292cb1df519ceb/cpp/qrcodegen.cpp",
+    "sha256": "1f3b3fcdac6954c32cf583ccd02ec9b5901f756a38c461acedc70be4a77d3757"
+  },
+  "assets/ui/chessground-glyph.ts": {
+    "url": "https://raw.githubusercontent.com/lichess-org/chessground/b4f605018e1043640c917e82a74b214cb58e4a05/src/glyph.ts",
+    "sha256": "892ae4d782e1e07abb054a3e696694c9f55aa5f79ae2a6bb774c2010ef9abb73"
+  },
+  "assets/ui/chessground.LICENSE": {
+    "url": "https://raw.githubusercontent.com/lichess-org/chessground/b4f605018e1043640c917e82a74b214cb58e4a05/LICENSE",
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "assets/PuzzleStormEnd.mp3": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/089ffa1402afbeb5b6370d4e2763e674cab43cae/public/sound/lisp/PuzzleStormEnd.mp3",
+    "sha256": "d8ac17835a1b2541454fd75db4c4ea6774db8a3c6f11b541db9f5b81ab714f2a"
+  },
+  "assets/fonts/NotoSans-Condensed.ttf": {
+    "url": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Condensed.ttf",
+    "sha256": "5c15b8bb0ac1bbd533917b23968c6f0a420f143533e1293cc575f4f9dd543be8"
+  },
+  "assets/fonts/OFL.txt": {
+    "url": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/LICENSE",
+    "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+  },
+  "vendor/stb_truetype.h": {
+    "url": "https://raw.githubusercontent.com/nothings/stb/a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d/stb_truetype.h",
+    "sha256": "ecd30b05e0dd4fea3a13c26810dd9e1992dc379049482c393d5a19e6b5090aab"
+  },
+  "assets/Move.mp3": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/089ffa1402afbeb5b6370d4e2763e674cab43cae/public/sound/lisp/Move.mp3",
+    "sha256": "2b161d54b1cbdb683175b09c29cc65a5575c635e9d946e52ae471dcbf69f727d"
+  },
+  "assets/PuzzleStormGood.mp3": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/089ffa1402afbeb5b6370d4e2763e674cab43cae/public/sound/lisp/PuzzleStormGood.mp3",
+    "sha256": "3ddd5aee9dd094c175e6dbcf47b408f8f4600d61ef0e01411790e91038dcc5d1"
+  },
+  "assets/sounds/CC-BY-NC-SA-4.0.txt": {
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt",
+    "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+  },
+  "assets/ui/fire.svg": {
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/7a3dad4a4da30497093dab22eafba135f02308e1/assets/svg/1f525.svg",
+    "sha256": "4fa646a4dbc10513ddeb70561789483638faf456e15186f4eb7291c5c455cbb6"
+  },
+  "assets/ui/twemoji.LICENSE": {
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/7a3dad4a4da30497093dab22eafba135f02308e1/LICENSE-GRAPHICS",
+    "sha256": "8ae9438818c26e4873b91d8c6ad620526c011e27e125677f13031eda903f007c"
+  },
+  "vendor/chess.hpp": {
+    "url": "https://raw.githubusercontent.com/Disservin/chess-library/53e6a841dcda7059a2af363d85f785ef1817304a/include/chess.hpp",
+    "sha256": "f2c8e2e929641e2c71cbe9d8abd718cf3cac46c2a34531215ebd733905e98d7f"
+  },
+  "vendor/chess.LICENSE": {
+    "url": "https://raw.githubusercontent.com/Disservin/chess-library/53e6a841dcda7059a2af363d85f785ef1817304a/LICENSE",
+    "sha256": "5860e7607afbf4c7e91bad5549b71d16fc4eceb90f0c671cd77a343ae7461a2a"
+  },
+  "vendor/nanosvg.h": {
+    "url": "https://raw.githubusercontent.com/memononen/nanosvg/239e102ec2c691f2902e20ace2ed36ee4a35cfe6/src/nanosvg.h",
+    "sha256": "e34fd5d084be106cea972d19ce5d27fd96d17ba89f8d06bdceee058420c8b2b0"
+  },
+  "vendor/nanosvgrast.h": {
+    "url": "https://raw.githubusercontent.com/memononen/nanosvg/239e102ec2c691f2902e20ace2ed36ee4a35cfe6/src/nanosvgrast.h",
+    "sha256": "79a9c5f4db19debf9f3a648a1589e96d92854f245a5cb4f3d823f263785234d8"
+  },
+  "vendor/nanosvg.LICENSE": {
+    "url": "https://raw.githubusercontent.com/memononen/nanosvg/239e102ec2c691f2902e20ace2ed36ee4a35cfe6/LICENSE.txt",
+    "sha256": "e82bc3dd03400aecabe12201219ba14750dbc4b36faab58663a7a6068548d372"
+  },
+  "vendor/stb_easy_font.h": {
+    "url": "https://raw.githubusercontent.com/nothings/stb/a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d/stb_easy_font.h",
+    "sha256": "7b48b52a316477766c0a7a096b33a29bcbd847b6fab4fabd32bb3fdb7cea1a60"
+  },
+  "vendor/stb.LICENSE": {
+    "url": "https://raw.githubusercontent.com/nothings/stb/a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d/LICENSE",
+    "sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63"
+  },
+  "assets/lichess-COPYING.md": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/COPYING.md",
+    "sha256": "ad0355db9ccd9ec049120945b356ff40c7c868d719a961732868bd5f5306cbba"
+  },
+  "assets/lichess-LICENSE": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/LICENSE",
+    "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  "assets/staunty/wP.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/wP.svg",
+    "sha256": "e7b7c7146406d90b5a0b44625ec4d7b598029dcd71efb872cac65aba4e844b97"
+  },
+  "assets/staunty/wN.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/wN.svg",
+    "sha256": "bd230527f27ea70fe065c026386e3780719c6e8d6f379a53bbe2d2546d6ca2c9"
+  },
+  "assets/staunty/wB.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/wB.svg",
+    "sha256": "f717ae1fffa8bd956912292f7258eeeb485691f06830817608f6dbc651c0edf0"
+  },
+  "assets/staunty/wR.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/wR.svg",
+    "sha256": "4b79d40ac417ef215cd7ea684a3d5dcf161c945c87367ebea82d453c36195018"
+  },
+  "assets/staunty/wQ.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/wQ.svg",
+    "sha256": "4943782551ccbae3ad7aaf438744e1827ed1f1cbb09f6903c199fe73e0dd5196"
+  },
+  "assets/staunty/wK.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/wK.svg",
+    "sha256": "e9f53c77d34bbb68ed0286235c004d9075510c86cf1e2b0941bc8cab090b43a2"
+  },
+  "assets/staunty/bP.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/bP.svg",
+    "sha256": "c069ac86137eba2b9ead6b4130d18222825fd6c3dd0765bab24ddf9e56d5436f"
+  },
+  "assets/staunty/bN.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/bN.svg",
+    "sha256": "da1f1e76f095ea98dcf1a0b945758a89712d76b154b7074885edba7fdc59e379"
+  },
+  "assets/staunty/bB.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/bB.svg",
+    "sha256": "c9f88f85f928c64bafde51ada829be5f43457a91b925518406fa6de2ab8dc7db"
+  },
+  "assets/staunty/bR.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/bR.svg",
+    "sha256": "7c2fd6ff223d9f09f1247c1e8f870676d5812af4050ab062ea1f1af7c282257c"
+  },
+  "assets/staunty/bQ.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/bQ.svg",
+    "sha256": "a02079d5f6743e391ea5d45c8c4fc5020bf7b080a777900406ec4a13f07b2b73"
+  },
+  "assets/staunty/bK.svg": {
+    "url": "https://raw.githubusercontent.com/lichess-org/lila/7a2ebe7c363eedf1b2b46d2ab4573dc5e9cae463/public/piece/staunty/bK.svg",
+    "sha256": "434fc7f2c230448510ae576109b68c3618bf5ca039a6b1738edc4efbd3c79daf"
+  }
+}

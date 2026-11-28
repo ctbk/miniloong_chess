@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Chessground mate glyph, GPL-3.0-or-later; see THIRD_PARTY.md. -->
+  <circle cx="64" cy="68" r="50" fill="#000" opacity=".06"/>
+  <circle cx="64" cy="67" r="48" fill="#000" opacity=".08"/>
+  <circle cx="64" cy="66" r="46" fill="#000" opacity=".12"/>
+  <g transform="translate(18 16) scale(.92)">
+    <circle cx="50" cy="50" r="50" fill="#df5353"/>
+    <path fill="none" stroke="#fff" stroke-width="8" d="M38 18 33 82M62 18l-5 64M20 40h60M18 62h60"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Original question badge, matching the application's success badge. -->
+  <circle cx="64" cy="68" r="50" fill="#000" opacity=".06"/>
+  <circle cx="64" cy="67" r="48" fill="#000" opacity=".08"/>
+  <circle cx="64" cy="66" r="46" fill="#000" opacity=".12"/>
+  <circle cx="64" cy="62" r="46" fill="#4a86c5"/>
+  <path d="M48 46 C48 28 81 28 81 46 C81 58 64 59 64 70"
+        fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="64" cy="86" r="6" fill="#fff"/>
+</svg>

@@ -1,0 +1,113 @@
+# Run with --order catalog, dummy video/audio and session-only history.
+expect animation idle
+expect puzzle 00sHx
+expect sound-moves Off
+expect sound-solution Puzzle streak only
+expect sound-counts 0 0
+key Tab
+key Down
+key Down
+key Down
+key Down
+key Return
+expect screen sounds
+key Return
+expect sound-moves On
+key Down
+key Right
+expect sound-solution Any puzzle solution
+key Backspace
+expect screen more
+key Tab
+expect screen puzzle
+# Clean solve, including the automatic opponent reply.
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Right
+key Right
+key Right
+key Up
+key Up
+key Up
+key Up
+key Return
+expect sound-counts 2 0
+key Right
+key Up
+key Return
+key Up
+key Return
+expect headline Solved!
+expect sound-counts 2 1
+# Restart, make a legal mistake, then complete: no second celebration.
+key r
+expect animation idle
+expect sound-moves On
+expect sound-counts 3 1
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Up
+key Return
+expect attempted true
+wait 30
+expect sound-counts 4 1
+key Left
+key Down
+key Return
+key Right
+key Right
+key Right
+key Right
+key Up
+key Up
+key Up
+key Up
+key Return
+key Right
+key Up
+key Return
+key Up
+key Return
+expect headline Completed
+expect sound-counts 7 1
+# Restarting the failed visit must not re-enable the solution sound.
+key r
+expect animation idle
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Right
+key Right
+key Right
+key Up
+key Up
+key Up
+key Up
+key Return
+key Right
+key Up
+key Return
+key Up
+key Return
+expect solved true
+expect sound-counts 11 1

@@ -1,0 +1,18 @@
+<!-- Original SVG recreation of Lichess's king-in-check halo.
+     Visual reference: lila 089ffa1402afbeb5b6370d4e2763e674cab43cae,
+     ui/lib/css/theme/board/_chessground.scss (square.check).
+     GPL-3.0-or-later, like the application's original artwork. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="check" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="70.710678">
+      <!-- Soften the halo to 75% of the reference opacity. -->
+      <stop offset="0" stop-color="#ff0000" stop-opacity="0.75"/>
+      <stop offset="0.25" stop-color="#e70000" stop-opacity="0.75"/>
+      <!-- NanoSVG interpolates RGB independently of alpha. Keep the faded
+           red constant to match CSS's premultiplied-alpha interpolation. -->
+      <stop offset="0.89" stop-color="#e70000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e70000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100" height="100" fill="url(#check)"/>
+</svg>

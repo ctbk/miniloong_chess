@@ -1,0 +1,31 @@
+expect-now animation active
+key-down n
+key-up n
+expect-now next-confirmation none
+expect animation idle
+expect next-confirmation none
+expect puzzle 00sHx
+key n
+expect next-confirmation keep-solving
+expect attempted false
+key Tab
+expect screen puzzle
+key Return
+expect next-confirmation none
+expect attempted false
+key n
+key Right
+expect next-confirmation next-puzzle
+key Left
+expect next-confirmation keep-solving
+button b
+expect next-confirmation none
+key n
+key n
+expect next-confirmation none
+expect puzzle 00sJ9
+button rightshoulder
+expect next-confirmation keep-solving
+button rightshoulder
+expect next-confirmation none
+expect puzzle 00sO1

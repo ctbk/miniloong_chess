@@ -1,0 +1,123 @@
+# Render every Options subscreen using normal production navigation.
+# In-memory history and the bundled sample catalog keep this test isolated.
+button start
+expect screen more
+expect options-puzzles Puzzles: All themes, All ratings
+expect sound-counts 0 0
+expect sound-streak-failures 0
+expect engine-eval none
+button back
+expect screen puzzle
+key Tab
+expect screen more
+key Down
+key Return
+expect screen database
+expect database-themes all
+expect database-ratings 0 4000
+expect theme-columns 3
+key Return
+expect screen themes
+key Down
+key Backspace
+key Down
+key Return
+expect screen ratings
+key Backspace
+key Backspace
+expect screen more
+key Down
+key Down
+key Down
+key Return
+expect screen sounds
+key Down
+key Backspace
+key Down
+key Return
+expect screen calendar
+key PageDown
+expect rating-trend true
+expect trend-day none
+expect trend-rating none
+key PageUp
+expect rating-trend false
+expect calendar-view solved
+expect calendar-active false
+key PageDown
+key PageDown
+expect screen performance
+expect performance none
+key Right
+key PageDown
+expect screen history
+key PageDown
+expect screen calendar
+key Backspace
+key Down
+key Return
+expect screen credits
+key Backspace
+key Tab
+expect screen puzzle
+key H
+expect solution-confirmation cancel
+key Backspace
+expect solution-confirmation none
+# Finalize a real first encounter as failed, then render its per-theme graph.
+key N
+key N
+wait 600
+key N
+key N
+wait 600
+key Tab
+key Up
+key Return
+expect screen calendar
+key PageDown
+key PageDown
+expect screen performance
+expect performance 1 2 5
+key Right
+key Left
+# Details use the actual selected attempt and return without resetting History.
+key PageDown
+expect screen history
+key Down
+expect history-position 1 0
+expect history-id 00sHx
+key Left
+expect history-position 0 0
+key Right
+expect history-position 1 0
+button a
+expect screen puzzle-detail
+expect history-url https://lichess.org/training/00sHx
+expect history-themes mate mateIn2 middlegame short
+key PageDown
+expect screen calendar
+key PageUp
+expect screen history
+expect history-position 1 0
+key Return
+expect screen puzzle-detail
+button leftshoulder
+expect screen performance
+button rightshoulder
+expect screen history
+expect history-position 1 0
+button a
+expect screen puzzle-detail
+button b
+expect screen history
+expect history-position 1 0
+key Return
+expect screen puzzle-detail
+key Backspace
+expect screen history
+expect history-position 1 0
+key PageUp
+key PageUp
+key PageUp
+expect screen calendar

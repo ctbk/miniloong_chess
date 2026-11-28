@@ -1,0 +1,54 @@
+# Uses the CMake-generated engine-fixtures/explanation.sqlite3 catalog (00sHx).
+expect animation idle
+key Tab
+key Down
+key Down
+key Down
+key Return
+key Return
+expect wrong-move-mode Evaluation & Play on
+key Tab
+key Left
+key Left
+key Left
+key Left
+key Left
+key Down
+key Down
+key Return
+key Right
+key Up
+key Return
+expect-now play-on true
+expect-now rejected none
+expect attempted true
+expect ply 1
+expect engine-eval explanation
+expect rejected none
+expect play-on true
+expect headline Play on: Your move
+expect ply 1
+expect solved false
+expect themes-visible false
+expect engine-eval explanation
+snapshot build/dev-engine/play-on.bmp
+key Return
+expect selected b3
+snapshot build/dev-engine/play-on-selection.bmp
+key Right
+key Up
+key Return
+expect headline Play on: Your move
+expect ply 1
+expect engine-eval explanation
+expect selected none
+key Backspace
+expect play-on true
+key h
+expect solution-confirmation none
+key r
+expect play-on false
+expect animation idle
+expect ply 1
+expect engine-eval none
+expect wrong-move-mode Evaluation & Play on

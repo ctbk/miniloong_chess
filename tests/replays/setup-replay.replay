@@ -1,0 +1,17 @@
+expect ply 1
+button b
+expect-now opening true
+expect-now ply 1
+expect-now cursor-visible false
+expect-now assisted false
+wait 40
+expect opening false
+expect ply 1
+key Left
+expect cursor-visible true
+key Backspace
+expect-now opening true
+expect-now cursor-visible false
+expect-now successful false
+expect ply 1
+expect opening false

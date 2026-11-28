@@ -103,8 +103,9 @@ make sanitize                # fast native sanitized tests
 
 - Do not overwrite unrelated user work. Commit/push only when requested; never
   create a remote, publish a package or touch the device without authorization.
-- Keep generated binaries, screenshots, debug symbols, imported packs, full
-  database downloads, virtual environments and secrets out of Git.
+- Keep generated binaries, routine screenshots, debug symbols, imported packs,
+  full database downloads, virtual environments and secrets out of Git. The
+  three curated README screenshots in `docs/images/` are the exception.
 - Do not hand-edit vendored upstream code. Dependency changes must deliberately
   update pins, source hashes and license notices.
 - Keep `data/sample.tsv` at ten distinct real Lichess puzzles; validate all setup

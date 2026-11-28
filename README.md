@@ -4,11 +4,11 @@ Offline, D-pad-first chess puzzles for the **Miniloong Pocket 1**.
 
 ## Screenshots
 
-![Puzzle board with controller hints](docs/images/board.jpg)
-
-![Puzzle activity calendar](docs/images/calendar.jpg)
-
-![Puzzle rating screen](docs/images/rating.jpg)
+<p>
+  <a href="docs/images/board.jpg"><img src="docs/images/board.jpg" width="240" alt="Puzzle board with controller hints"></a>
+  <a href="docs/images/calendar.jpg"><img src="docs/images/calendar.jpg" width="240" alt="Puzzle activity calendar"></a>
+  <a href="docs/images/rating.jpg"><img src="docs/images/rating.jpg" width="240" alt="Puzzle rating screen"></a>
+</p>
 
 Chess pieces: Staunty by sadsnake1, distributed by Lichess under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

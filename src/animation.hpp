@@ -64,9 +64,7 @@ struct RejectedMove {
         const int to = chess::Square(move.substr(2, 2)).index();
         pieces.push_back({board.at(chess::Square(from)), from, to});
         hidden = {from, to};
-        // Game calls this only for a validated legal destination. Keeping the
-        // fallback visual-only makes malformed direct use safe, but explanation
-        // mode requires the legal match below to produce `after`.
+        // Without a legal match, animate only; evaluation needs a valid successor position.
         chess::Movelist legal;
         chess::movegen::legalmoves(legal, board);
         for (auto candidate : legal) {

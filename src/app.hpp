@@ -13,9 +13,7 @@ namespace pocket {
 struct AppStats {
     size_t draws = 0, idleWaits = 0, movingFrames = 0, moveSounds = 0, solutionSounds = 0, streakFailureSounds = 0;
 };
-// SDL/event adapter. Game owns rules, PuzzleController owns history/navigation,
-// MoreScreen owns menu navigation;
-// drawing lives in View; replay assertions live in replay.cpp.
+// SDL event adapter; the game model, navigation, and rendering own their respective state.
 class App {
   public:
     explicit App(const AppOptions& options);

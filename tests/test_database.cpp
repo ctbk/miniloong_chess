@@ -107,9 +107,8 @@ void randomPivot(pocket::ProgressStore& history, RandomPivot& pivot) {
         }, nullptr, nullptr) == SQLITE_OK, "Control the single random pivot per draw");
 }
 void selectionFunctions(pocket::ProgressStore& history, SelectionCounters& counters) {
-    // Control only SQLite's randomness, never the production selection logic.
-    // Make each slot the minimum random sort key in turn: deterministic coverage
-    // of every candidate, with no probabilistic/flaky diversity assertions.
+    // Give each slot the lowest sort key in turn to cover every candidate
+    // without relying on chance or replacing selection logic.
     check(sqlite3_create_function(history.handle(), "random", 0, SQLITE_UTF8, &counters,
         [](sqlite3_context* context, int, sqlite3_value**) {
             auto& c = *static_cast<SelectionCounters*>(sqlite3_user_data(context));

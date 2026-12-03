@@ -125,9 +125,8 @@ inline void saveScreenshot(SDL_Renderer* renderer, const std::string& path) {
     int width, height;
     if (SDL_GetRendererOutputSize(renderer, &width, &height) != 0)
         throw std::runtime_error(SDL_GetError());
-    // Read the full output, including letterboxing, not just the logical viewport.
-    // Flush before temporarily disabling logical coordinates. SDL2-compat otherwise
-    // reads just the logical viewport and loses the widescreen letterbox offset.
+    // Flush, then temporarily disable logical coordinates so SDL2-compat reads
+    // the full drawable, including letterboxing.
     if (SDL_RenderFlush(renderer) != 0)
         throw std::runtime_error(SDL_GetError());
     int logicalWidth, logicalHeight;

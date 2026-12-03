@@ -295,8 +295,6 @@ UpdateResult Game::updateImpl(Action action, double dt) {
             }
             return {true};
         }
-        // Modal: H/Y, More, navigation, difficulty and diagonals cannot reveal,
-        // move pieces, write preferences, or turn a clean visit into a failure.
         return {};
     }
     if (action == Action::FocusLost)

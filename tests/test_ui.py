@@ -79,9 +79,7 @@ class UIAppTestCase(unittest.TestCase):
         env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
         if environment:
             env.update(environment)
-        # Driver/backend is explicit; no display, audio, controller, or device needed.
-        # Older presentation scripts intentionally use catalog traversal. New
-        # default-selection tests below exercise normal ID/unattempted browsing.
+        # Use fixed traversal for reproducible replays unless testing default selection.
         selection = [] if production_defaults else ["--all-puzzles", "--order", "catalog"]
         result = subprocess.run([self.binary, "--software", "--pack", str(self.catalog), *selection, *arguments], cwd=ROOT, env=env,
                                 capture_output=True, text=True, timeout=30)
@@ -696,8 +694,7 @@ class UIPresentationTests(UIAppTestCase):
                         return {tuple(data[offset + ((719-y)*960+x)*4:offset + ((719-y)*960+x)*4+3])
                                 for y in range(24, 40) for x in range(left, right)}
 
-                    # The condensed font places the first digit near x=847;
-                    # keep this region clear of the label and adjacent flame.
+                    # Sample the numeral without including the label or icon.
                     number = pixels(846, 859)
                     self.assertIn(color, number, f"Streak {length} has the expected number color")
                     for other in {white, yellow, orange, red} - {color}:
@@ -885,7 +882,7 @@ class UIInputTests(UIAppTestCase):
         move_start = len(script.lines)
         script.move("a2e6")
         script.move("f7f8")
-        # Script.move uses logical A; the Miniloong's printed A reports logical B.
+        # Replay buttons use SDL names, not the physical button labels.
         script.lines[move_start:] = ["button b" if line == "button a" else line
                                      for line in script.lines[move_start:]]
         script.expect("solved", "true")
@@ -1531,9 +1528,7 @@ class UIHistoryTests(UIAppTestCase):
                             "button rightshoulder", "button rightshoulder", "expect puzzle 00sHx",
                             "expect catalog-warning Skipped bad puzzle"]
             self.replay(script, arguments=["--pack", str(catalog)])
-            # Only an invalid row remains unseen: failed Next must terminate its
-            # traversal and leave the good puzzle playable, but a mistake must
-            # remain a failed attempt even after later completion.
+            # Navigation past an invalid row must return control without losing the saved failure.
             progress = Path(folder) / "progress.sqlite3"
             script = Script()
             script.move("a2b3")

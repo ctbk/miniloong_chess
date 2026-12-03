@@ -28,8 +28,7 @@ App::App(const AppOptions& config) : options(config), puzzle(options.pack, optio
     const std::string basePath(base);
     SDL_free(base);
     audio = std::make_unique<Audio>((std::filesystem::path(basePath) / options.assets).string(), options.assets);
-    // Packaged assets are relative to the executable. Keep a source-tree CWD
-    // fallback for native development runs.
+    // Fall back to the working directory for uninstalled builds.
     if (SDL_GameControllerAddMappingsFromFile((basePath + "gamecontrollerdb.txt").c_str()) < 0)
         SDL_GameControllerAddMappingsFromFile("gamecontrollerdb.txt");
     view = std::make_unique<View>(options);
@@ -321,9 +320,7 @@ void App::replayFrame() {
             height < 120 || width > 7680 || height > 4320)
             throw std::runtime_error("Invalid replay resize");
         SDL_SetWindowSize(view->window(), width, height);
-        // Model an external/user resize, not merely the programmatic
-        // SIZE_CHANGED acknowledgment emitted by SDL_SetWindowSize. Feed the
-        // ordinary event handler so replay never relies on drawing to resize.
+        // SDL_SetWindowSize acknowledges with SIZE_CHANGED, not the user RESIZED event.
         SDL_Event resized{};
         resized.type = SDL_WINDOWEVENT;
         resized.window.windowID = SDL_GetWindowID(view->window());
@@ -371,9 +368,7 @@ int App::run(const std::function<void()>& onIdle) {
         if (more.state().screen == Screen::Puzzle) {
             const auto update = puzzle.update(Action::None, delta);
             playSounds(update);
-            // Mouse/controller noise can wake SDL before a motion frame is due.
-            // Advance the model clock, but do not turn every such event into a
-            // frame. Landing and explicit UI changes still draw immediately.
+            // Input noise can wake the loop early; advancing time need not trigger a frame.
             const bool frameDue =
                 animationFrameDue(puzzle.game().busy(), update.movesLanded, milliseconds(lastDraw, now));
             dirty = (update.redraw && frameDue) || dirty;

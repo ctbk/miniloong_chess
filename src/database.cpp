@@ -216,9 +216,8 @@ bool ratingOrdered(const PuzzleFilter& filter) {
 }
 
 std::string adaptiveSideSql(const PuzzleFilter& filter, bool after, bool cursor, bool above, bool targetAboveMaximum) {
-    // Give SQLite one effective bound in each direction. Overlapping BETWEEN
-    // and target predicates can seek the filter endpoint, then scan to the target.
-    // Below the target is strict, but a target above the filter includes its max.
+    // Combine overlapping bounds so SQLite can seek directly to the effective
+    // endpoint instead of scanning from the farther one.
     std::string sql = "SELECT p.puzzle_key,p.rating FROM catalog.puzzles p WHERE ";
     sql += above ? "p.rating>=max(?1,?3) AND p.rating<=?2"
                  : (targetAboveMaximum ? "p.rating>=?1 AND p.rating<=?2" : "p.rating>=?1 AND p.rating<?3");
@@ -238,8 +237,7 @@ std::string adaptiveSideSql(const PuzzleFilter& filter, bool after, bool cursor,
 
 std::string adaptiveSql(const PuzzleFilter& filter, bool after, bool aboveCursor, bool belowCursor,
                         bool targetAboveMaximum = false) {
-    // Only the two indexed 15-row seeks feed the distance sort (at most 30 keys).
-    // The outer random sort is bounded to the nearest 15, never the whole catalog.
+    // Bound the distance sort with two index seeks and shuffle only the nearest rows.
     return "WITH above AS (" + adaptiveSideSql(filter, after, aboveCursor, true, targetAboveMaximum) +
            "), "
            "below AS (" +
@@ -484,9 +482,8 @@ ProgressStore::ProgressStore(const std::string& path, std::function<int64_t()> c
         const bool hasSequence = db.integer("SELECT count(*) FROM active_streak_puzzles") != 0;
         if (hasActive != hasSequence)
             throw std::runtime_error("Incomplete active Puzzle Streak");
-        // Skipping the final ladder entry persists position==size microseconds
-        // before the run finalizes. A crash in that window must never wedge the
-        // history: recover by finalizing the run instead of rejecting the file.
+        // A crash can leave an exhausted run marked active between writes.
+        // Finalize it on open rather than rejecting the history.
         if (const auto active = activeStreak(); active && active->position >= active->puzzles.size()) {
             const auto timestamp = now();
             finishStreak(localDay(timestamp), StreakOutcome::Completed, timestamp);
@@ -814,8 +811,7 @@ void ProgressStore::recordStreakPuzzle(const std::string& puzzleId, bool solved,
                 throw std::runtime_error("Puzzle Streak position mismatch");
         }
         const bool first = isFirstAttempt(db.handle(), puzzleId);
-        // Puzzle Streak is unrated, but clean first-ever solves still count
-        // toward the calendar Day streak.
+        // Unrated first-attempt solves can still qualify for the daily streak.
         const auto nextStreak = first && solved ? streak.solved(today) : streak;
         record(db.handle(), puzzleId, solved, attemptedAt);
         const auto rating = readPlayerRating(db.handle());
@@ -912,10 +908,8 @@ std::vector<PuzzleAttempt> ProgressStore::recentAttempts() const {
 }
 
 PuzzlePerformance ProgressStore::performance(int64_t now) const {
-    // Stream confirmed rated attempts joined by stable ID. Memory is bounded by
-    // theme count, not puzzle count; retries and unknown legacy events do not
-    // contribute. The partial date index bounds history reads to rated events in
-    // the window; catalog IDs are indexed. Read theme text to avoid a tag-table scan.
+    // Stream the date-indexed rows to keep memory proportional to theme count.
+    // Read theme text directly to avoid scanning the tag table.
     Statement rows(db.handle(), "SELECT a.attempted_at,a.solved,p.rating,p.themes FROM activity a "
                                 "JOIN catalog.puzzles p ON p.id=a.puzzle_id "
                                 "WHERE a.rated=1 AND a.attempted_at>?1 AND a.attempted_at<=?2");
@@ -982,7 +976,6 @@ void ProgressStore::recordRated(const std::string& puzzleId, bool solved, double
     try {
         const bool first = isFirstAttempt(db.handle(), puzzleId);
         const bool rated = first && ratingEligible;
-        // Only clean, rated successes count toward Day streak in regular play.
         const auto nextStreak = rated && solved ? streak.solved(today) : streak;
         auto rating = readPlayerRating(db.handle());
         if (rated) {

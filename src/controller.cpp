@@ -537,8 +537,6 @@ UpdateResult PuzzleController::update(Action action, double dt) {
         // sound and streak bookkeeping below. Controller shortcuts stay disabled.
         return updateGame(action, dt, modal);
     case Modal::None:
-        // A skip that needs confirmation must be requested on a settled board.
-        // Other Next paths retain their existing behavior during animations.
         if (action == Action::Next && !streaking() && attemptPending()) {
             if (game().busy())
                 return {};
@@ -572,15 +570,13 @@ UpdateResult PuzzleController::updateGame(Action action, double dt, Modal modal)
             const bool started = startStreak();
             return {true, started ? Action::Next : Action::None};
         }
-        // Completed streak puzzles advance on the one-second model deadline,
-        // never through the ordinary solved-puzzle Confirm shortcut.
+        // Keep advancement on its timer rather than allowing a shortcut.
         if (streakRunActive() && game().state().session.solved && action == Action::Confirm)
             action = Action::None;
     }
     const bool cycleDifficulty =
         modal == Modal::None && activePracticeMode_ == PracticeMode::Regular && action == Action::CycleDifficulty;
-    // Options preferences follow the selected mode, even before leaving Options
-    // replaces the board from the previous practice mode.
+    // Preferences follow the selected mode even while the old board is still displayed.
     const bool cycleMode = modal == Modal::None && practiceMode_ == PracticeMode::Regular &&
                            (action == Action::CycleSelectionMode || action == Action::PreviousSelectionMode);
     const bool cyclePractice =
@@ -662,9 +658,8 @@ UpdateResult PuzzleController::updateGame(Action action, double dt, Modal modal)
     if (action != Action::None && result.redraw)
         notice_.clear();
     saveProgress(timestamp, today);
-    // Ending the run is recorded at submission, but audio belongs to the wrong
-    // move's destination landing (immediate for an already-previewed promotion).
-    // A setup/replay landing in the same update must not trigger it early.
+    // Tie failure audio to the rejected move's landing, not to submission
+    // or an unrelated animation landing in the same update.
     if (streakFailureSoundPending_ && result.movesLanded &&
         (game().state().playOn ? !game().state().playOn->animations.active()
                                : game().state().rejected.remaining <= MoveAnimation::duration)) {

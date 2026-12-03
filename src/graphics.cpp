@@ -179,9 +179,8 @@ void drawPerformanceFill(SDL_Renderer* renderer, SDL_Point center, int radius, c
         return;
     const int size = 2 * radius + 1;
     std::vector<unsigned char> pixels(size * size * 4, 0);
-    // Rasterize in CPU memory: no per-pixel SDL commands or GPU submissions.
-    // Scan-convert the polygon, including concave profiles. Use half-open edges
-    // so vertices are counted once; no overlapping triangle seams at the center.
+    // Scan-convert on the CPU to avoid per-pixel draw calls and triangle seams.
+    // Half-open edges prevent counting shared vertices twice.
     std::vector<double> crossings;
     for (int y = center.y - radius; y <= center.y + radius; ++y) {
         crossings.clear();
@@ -360,7 +359,7 @@ void UiFont::draw(SDL_Renderer* renderer, int x, int y, const std::string& value
                                            : 12 * scale;
     SDL_SetTextureColorMod(cached.texture, color.r, color.g, color.b);
     SDL_SetTextureAlphaMod(cached.texture, color.a);
-    // Leave room for descenders on the bottom sidebar line (y=700).
+    // Leave room for descenders on the lowest line.
     float pen = float(x), baseline = y + (scale <= 2 ? 14.0f : 15.0f * scale / 2);
     int previous = 0;
     const auto snap = [&](float v) { return std::round(v * impl->outputScale) / impl->outputScale; };

@@ -509,7 +509,6 @@ void View::drawThemes(const MoreScreen& model) {
     const int first = model.firstThemeRow();
     const int columns = model.themeColumns();
     const int width = (themeGridWidth - (columns - 1) * themeColumnGap) / columns;
-    // Alphabetical reading order: left to right, then the next row.
     for (int row = 0; row < MoreScreen::themeVisibleRows; ++row)
         for (int column = 0; column < columns; ++column) {
             const int index = (first + row) * columns + column + 1;
@@ -636,7 +635,7 @@ void View::drawPuzzleDetail(const MoreScreen& model) {
         cachedPuzzleUrl = url;
         cachedPuzzleQr.reset();
         try {
-            // Bound custom-pack URLs to a QR size readable in this pane.
+            // Keep QR modules large enough to scan.
             constexpr int maximumQrVersion = 6;
             cachedPuzzleQr = qrcodegen::QrCode::encodeSegments(qrcodegen::QrSegment::makeSegments(url.c_str()),
                                                                qrcodegen::QrCode::Ecc::MEDIUM, 1, maximumQrVersion);
@@ -834,7 +833,6 @@ void View::drawCalendar(const MoreScreen& model) {
         return;
     }
     text(renderer_, 48, 108, activity.days.front().date + " - " + activity.days.back().date, 2, moreMuted);
-    // Chronological 13-week panels, Monday at the top.
     const int weeks = static_cast<int>((activity.days.size() + 6) / 7);
     for (int band = 0; band < (weeks + 12) / 13; ++band) {
         const int x = 100 + (band % 2) * 440, y = 156 + (band / 2) * 244, size = 23, dx = 27, dy = 27;
@@ -847,7 +845,7 @@ void View::drawCalendar(const MoreScreen& model) {
             for (int day = 0; day < 7; ++day) {
                 const int index = base + day;
                 if (index >= static_cast<int>(activity.days.size()))
-                    continue; // Future days are blank.
+                    continue;
                 const auto& calendarDay = activity.days[index];
                 const int events = more.solvedOnly ? calendarDay.solved : calendarDay.count;
                 const bool selected = index == more.selectedDay;
@@ -949,14 +947,13 @@ void View::drawRatingTrend(const MoreScreen& model) {
             if (joinsNext)
                 segments.emplace_back(position(points[i]), position(points[i + 1]));
             else if (i == 0 || !connected(points[i - 1], points[i]))
-                segments.emplace_back(position(points[i]), position(points[i])); // Isolated active day.
+                segments.emplace_back(position(points[i]), position(points[i]));
         }
         drawRatingTrendStroke(renderer, panel, segments);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
     };
-    // Copy the static chart to erase the previous selection without rebuilding
-    // the gradient, stroke, dots, axes or date labels. Allocation failures retain
-    // the direct renderer path, without retrying allocations on every key press.
+    // Reuse the static layer when the selection changes. After an allocation
+    // failure, draw directly without retrying on each input.
     if (!trendLayer.draw(renderer_, {48, 132, 872, 436}, drawStatic))
         drawStatic(renderer_);
     // Keep text out of the fixed logical-resolution chart cache: rasterize labels

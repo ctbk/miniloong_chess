@@ -33,10 +33,7 @@ inline SDL_Color streakNumberColor(int64_t streak) {
 }
 SDL_Texture* loadPiece(SDL_Renderer* renderer, const std::string& path, int size = 128, bool grayscale = false);
 void setAppIcon(SDL_Window* window, const std::string& pawnPath);
-// TrueType UI text. The bundled font is trusted; no system font lookup.
-// Cache each text size at the drawable resolution, rebuilding only on resize.
-// Size selectors: 1 = 20 px calendar labels, 2 = 24 px body,
-// 3 = 33 px row, 4 = 44 px title.
+// Cache glyphs at drawable resolution; rebuild on resize.
 class UiFont {
   public:
     UiFont();

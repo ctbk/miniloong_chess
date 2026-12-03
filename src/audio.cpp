@@ -20,7 +20,7 @@ bool Audio::load(const char* name, std::vector<Uint8>& clip, const SDL_AudioSpec
     SDL_AudioCVT conversion{};
     const int needed = SDL_BuildAudioCVT(&conversion, source.format, source.channels, source.freq, output.format,
                                          output.channels, output.freq);
-    // Bundled clips are under five seconds. Bound malformed/custom replacements.
+    // Bound the conversion buffer for untrusted audio.
     if (needed < 0 || length > 1024 * 1024 || conversion.len_mult <= 0 || conversion.len_mult > 256) {
         SDL_FreeWAV(data);
         return false;

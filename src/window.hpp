@@ -16,9 +16,8 @@ inline WindowSize proportionalSize(int width, int height, int previousWidth = 0,
     const int units = std::clamp(static_cast<int>(std::lround(vertical ? height / 3.0 : width / 4.0)), 40, 1440);
     return {units * 4, units * 3};
 }
-// Pure resize negotiation: remember observations, never use an unacknowledged
-// request as the baseline for another correction. SIZE_CHANGED can acknowledge
-// a request, but only a user RESIZED event may initiate one.
+// Use observed sizes, not pending requests, as the baseline.
+// SIZE_CHANGED can acknowledge a correction; only RESIZED can initiate one.
 class AspectCorrection {
   public:
     AspectCorrection(int width = 0, int height = 0) : observed{width, height} {}

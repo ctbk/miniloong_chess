@@ -19,8 +19,8 @@ from tools.puzzle_db import tsv_rows, write_database
 class LeafPackageTests(unittest.TestCase):
     def test_launcher_replaces_previous_session_log(self):
         launcher = (packager.ROOT / "packaging/leaf/launch.sh").read_text()
-        # Execute the real launcher's logging setup, without staging/running the app.
-        setup = launcher.split("# History is separate", 1)[0]
+        # Run only the logging setup, before staging or launching the app.
+        setup = launcher[:launcher.index("\nSTATE_ROOT=")]
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             log = root / "pocket-chess.txt"

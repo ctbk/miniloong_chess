@@ -11,7 +11,7 @@ struct KeyboardUpdate {
 };
 
 // SDL event policy only: no SDL initialization or global keyboard-state reads.
-// OS shortcuts must never become puzzle commands (especially Command-H).
+// OS shortcuts must not trigger application actions.
 class KeyboardInput {
   public:
     void focus(bool focused) {

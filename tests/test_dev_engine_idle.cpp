@@ -179,9 +179,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (streakResult) {
-            // Reveal ends the run immediately while its demonstration animation
-            // remains paused underneath the result dialog. Board busy state must
-            // not swallow either keyboard or D-pad dialog navigation.
+            // An animation paused beneath a dialog must not swallow dialog input.
             setup = {SDLK_TAB, SDLK_RETURN, SDLK_TAB,
                      SDLK_h, SDLK_RIGHT, SDLK_RIGHT, SDLK_RETURN};
             app.run([&] {

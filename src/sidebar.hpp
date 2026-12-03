@@ -23,8 +23,7 @@ inline std::vector<std::string> themeLabels(const std::string& themes, bool filt
             const auto c = static_cast<unsigned char>(tag[i]);
             if (i && (std::isupper(c) || (std::isdigit(c) && !std::isdigit(static_cast<unsigned char>(tag[i - 1])))))
                 label += ' ';
-            // The bundled bitmap font accepts printable ASCII only. Keep
-            // unsupported metadata visible as '?' rather than indexing outside it.
+            // The bitmap font only supports printable ASCII.
             label += c < 32 || c > 126 ? '?' : static_cast<char>(std::tolower(c));
         }
         label.front() = static_cast<char>(std::toupper(static_cast<unsigned char>(label.front())));

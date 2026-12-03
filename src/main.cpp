@@ -96,7 +96,7 @@ pocket::AppOptions parseOptions(int argc, char** argv) {
         throw std::runtime_error("Screenshot requires --smoke-test or --replay");
     if (options.pack.empty()) {
         const std::filesystem::path bundledCatalog = "data/puzzles.sqlite3";
-        // Leaf stages the executable in /tmp but launches from the pak directory.
+        // Prefer the working directory when the launcher has staged the executable elsewhere.
         if (std::filesystem::exists(bundledCatalog)) {
             options.pack = bundledCatalog.string();
         } else {

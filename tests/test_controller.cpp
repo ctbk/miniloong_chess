@@ -2430,9 +2430,7 @@ int main(int argc, char** argv) {
                   "Choosing New streak after exploring a failed puzzle starts a fresh ladder");
         }
         {
-            // A crash between skipping the final ladder entry and run
-            // finalization persists position==size. Reopening must recover by
-            // finalizing the run, never reject the whole history.
+            // Simulate interruption between advancing past the last entry and finalizing.
             Fixture fixture(argv[1]);
             const auto day = calendarDay(2026, 11, 5);
             {

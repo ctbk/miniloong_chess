@@ -96,9 +96,8 @@ struct GameState {
     std::optional<PlayOn> playOn;
 };
 
-// The complete game model: no SDL, renderer, storage, or wall clock dependency.
-// Adapters send event actions with dt == 0. Elapsed time enters separately as
-// update(Action::None, dt) ticks; menus intentionally pause model time.
+// Game model with no platform, storage, or wall clock dependencies.
+// Actions pass dt == 0; elapsed time enters separately through Action::None.
 class Game : private GameState {
   public:
     explicit Game(const Puzzle& puzzle, WrongMoveMode mode = WrongMoveMode::TakeBack, bool random = false)

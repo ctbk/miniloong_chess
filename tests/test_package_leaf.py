@@ -170,7 +170,7 @@ class LeafPackageTests(unittest.TestCase):
                 packager.package(binary, output, custom)
 
     def test_default_catalog_configuration(self):
-        self.assertEqual(packager.DEFAULT_CATALOG, packager.ROOT / "build/puzzles-1000000.sqlite3")
+        self.assertEqual(packager.DEFAULT_CATALOG, packager.ROOT / "catalogs/puzzles-1000000.sqlite3")
         self.assertEqual(packager.DEFAULT_PUZZLE_COUNT, 1000000)
         self.assertEqual(packager.DEFAULT_MAX_PUZZLE_COUNT, 1002000)
 

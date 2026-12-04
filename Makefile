@@ -61,6 +61,10 @@ asan:
 deps:
 	python3 tools/fetch_dependencies.py
 clean:
-	@for dir in $(DEBUG_BUILD) build/release build/full build/sanitize build/sanitize-full build/asan; do \
-	  if test -f "$$dir/CMakeCache.txt"; then $(CMAKE) --build "$$dir" --target clean || exit $$?; fi; \
+	@if test -L build; then echo "Refusing to clean through a symlinked build directory" >&2; exit 1; fi
+	@for path in build/engine-export build/puzzle-import/lichess_db_puzzle.csv.zst* build/puzzles-*.sqlite3*; do \
+	  if test -e "$$path" || test -L "$$path"; then \
+	    echo "Refusing to delete legacy input $$path; move it out of build/ first" >&2; exit 1; \
+	  fi; \
 	done
+	rm -rf -- build

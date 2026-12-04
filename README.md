@@ -1,6 +1,17 @@
 # Pocket Chess
 
-Offline, D-pad-first chess puzzles for the **Miniloong Pocket 1**.
+Offline, D-pad-first chess puzzles for the **Miniloong Pocket One**.
+
+## Install on Miniloong Pocket One
+
+1. Download the [Pocket Chess v0.4.0 PAK ZIP](https://github.com/ctbk/miniloong_chess/releases/download/v0.4.0/PocketChess-v0.4.0.mlp1.pak.zip).
+2. Extract the ZIP at the root of the SD card so the app is at
+   `Apps/mlp1/PocketChess.pak/`. Transfer the files over Wi-Fi with
+   CentralScrutinizer, or power off the handheld and copy them directly to the card.
+3. In Leaf, open **Apps → Pocket Chess**.
+
+Tested on the Miniloong Pocket One with Leaf 0.7.0. See the
+[handheld guide](docs/hardware-test.md) to update, uninstall, or troubleshoot.
 
 ## Screenshots
 
@@ -10,7 +21,19 @@ Offline, D-pad-first chess puzzles for the **Miniloong Pocket 1**.
   <a href="docs/images/rating.jpg"><img src="docs/images/rating.jpg" width="240" alt="Puzzle rating screen"></a>
 </p>
 
-## Build and run
+## Playing Pocket Chess
+
+Use **Options** to switch between adaptive and random puzzle selection, filter by
+rating or theme, revisit puzzles you’ve failed, or try **Puzzle Streak**.
+**Activity** shows your calendar, rating, performance by theme, and puzzle history.
+
+A legal wrong move or a confirmed hint or solution reveal counts as a failed
+attempt. An illegal destination does not. If you quit with a clean, unfinished
+puzzle, it opens again from the beginning the next time you play.
+
+See the [controls](#controls) and [progress backup guide](docs/storage.md#history-location-updates-and-backups).
+
+## Build and run on a computer
 
 **Apple Silicon macOS:** If needed, install Apple’s Command Line Tools with
 `xcode-select --install` and set up [Homebrew](https://brew.sh/). Then run:
@@ -36,7 +59,7 @@ make                           # build offline after setup
 
 `make stockfish` fetches and builds Stockfish 11 and puts
 the executable, GPL notice, corresponding source, and build information in
-`build/engine-export/`.
+`.local/engine-export/`.
 
 Native builds turn the bundled 10,000-puzzle Lichess starter set into a SQLite
 catalog offline. The separate ten-puzzle fixture is used to keep the tests fast.
@@ -45,28 +68,20 @@ catalog offline. The separate ten-puzzle fixture is used to keep the tests fast.
 ```sh
 make dev                           # starter pack and Stockfish
 make dev ARGS='--handheld'          # controller-only hints
-make sanitize                                     # fast ASan/UBSan unit checks
+make sanitize                      # fast sanitizer checks
 ```
 
-Native launches and `make dev` use the starter catalog by default. Use
-`--pack FILE` (or `make dev DEV_CATALOG=FILE`) to open a different catalog, in case you've prepared it. The default Leaf ZIP will
-requires a million-puzzle catalog. See
-[catalog import and upgrades](docs/storage.md#buildimport-and-validate-on-the-development-computer).
-Large database downloads require an explicit `--download`; builds/tests never
-download them. `--assets DIR` and `--progress FILE` also override paths.
+Use `--pack FILE` (or `make dev DEV_CATALOG=FILE`) to open a different catalog.
+See [how to import a catalog](docs/storage.md#buildimport-and-validate-on-the-development-computer)
+or [build a Leaf PAK](docs/leaf.md#package-and-install). Builds and tests do not
+download puzzle data. Use `--progress :memory:` to try changes without touching
+saved progress.
 
 Use `make backup-progress` to snapshot your current progress and
 `make restore-progress` to restore it (**close the app before restoring**).
 The backup defaults to `progress.backup.sqlite3` beside your normal progress file;
 see [backup paths and overrides](docs/storage.md#history-location-updates-and-backups).
 
-
-## Handheld installation
-
-Follow the
-[build/package guide](docs/leaf.md) and [SD-card installation checklist](docs/hardware-test.md).
-Extract the verified ZIP at the SD-card root so the app is at
-`Apps/mlp1/PocketChess.pak/`. 
 
 ## Controls
 
@@ -90,11 +105,11 @@ Extract the verified ZIP at the SD-card root so the app is at
   Later inputs move and wrap at the board edges. Held directions repeat;
   perpendicular directions combine diagonally.
 - Promotion: Left/Right chooses queen, rook, bishop, or knight; A/Enter confirms;
-  B/Backspace cancels. 
+  B/Backspace cancels.
 - At the beginning of a solution, B/Backspace with no selected piece replays the
   opponent's setup move without restarting the attempt.
-- The [included Stockfish 11](docs/dev-engine.md) is used to show the player why their move was worse than the one expected in the solution.
-
+- Under **Options → On a wrong move**, use [Stockfish 11](docs/dev-engine.md#on-a-wrong-move)
+  to compare your move with the solution or to play on from the resulting position.
 
 ## License
 
@@ -107,12 +122,12 @@ Puzzle data is **CC0**. Staunty artwork and lisp sounds remain
 ## Feedback and contributions
 
 Report bugs in [GitHub Issues](https://github.com/ctbk/miniloong_chess/issues).
-See [Contributing](CONTRIBUTING.md) if you feel like it.
+See [Contributing](CONTRIBUTING.md) for bug reports and pull requests.
 
 ## Detailed guides
 
-- [Development](docs/development.md): architecture and build workflow.
-- [Testing](docs/testing.md): fast checks, opt-in full suites, replays and screenshots.
-- [Storage](docs/storage.md): schemas, rating/selection/history, puzzle import pipeline and backups.
-- [Leaf deployment](docs/leaf.md): packaging, exact-artifact release checkpoints and historical results.
-- [Hardware](docs/hardware.md): device research and ABI assumptions.
+- [Handheld setup](docs/hardware-test.md): install, update, uninstall, and troubleshoot.
+- [Progress and catalogs](docs/storage.md): back up saves and import puzzles.
+- [Development](docs/development.md) and [behavior reference](docs/behavior.md): architecture and gameplay details.
+- [Testing](docs/testing.md): fast checks, full suites, replays, and screenshots.
+- [Leaf packaging](docs/leaf.md) and [hardware notes](docs/hardware.md): build a PAK or port to another firmware.

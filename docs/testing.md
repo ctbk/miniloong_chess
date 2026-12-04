@@ -17,8 +17,7 @@ Stockfish is included in every app build. On a fresh checkout, run
 `make stockfish` once or supply an existing [engine export](dev-engine.md).
 Native app builds generate the 10,000-row starter catalog and ten-row test
 fixture offline. Gameplay tests use the fixture; a startup smoke test exercises
-the starter default. Do not download the full database or install host
-dependencies merely to test.
+the starter default. Neither requires the full Lichess download.
 
 Fast includes small production-loop SDL/menu/engine/lifecycle checks as well as
 SDL-free models and tooling. It does **not** run the complete replay/UI suite or
@@ -27,8 +26,8 @@ not a fixed test count in this guide.
 
 ## Test tiers
 
-**Full tiers require explicit user approval.** Routine edits and commit preparation
-do not authorize full tests, cross-builds, starting Docker/Colima or device access.
+Use the fast tier for everyday changes. The full tiers are opt-in and take
+longer; the ARM tier also needs a rebuilt PAK and a working Docker runtime.
 
 | Command | Scope |
 | --- | --- |
@@ -46,7 +45,7 @@ Profiles are `build/native`, `build/full`, `build/sanitize` and
 `POCKET_CHESS_FULL_TESTS=1`. Do not export that flag globally or weaken discovery
 gates. [Gate tests](../tests/test_test_tiers.py) protect this policy.
 
-For an explicitly requested individual UI regression:
+To run an individual UI regression:
 ```sh
 POCKET_CHESS_FULL_TESTS=1 POCKET_CHESS_BINARY=build/native/pocket-chess \
   python3 -m unittest discover -s tests -p test_ui.py -k promotion -v
@@ -58,19 +57,17 @@ CI configuration is not evidence that a remote run passed.
 
 ### Local commit checkpoint
 
-The user-authorized `.githooks/pre-commit` runs `make check-full` at an actual
-commit checkpoint; do not invoke it manually after routine edits. It never starts
-a VM. It tests the working tree, not an isolated staged snapshot. Fresh clones
-can opt in with `git config --local core.hooksPath .githooks`.
+To run `make check-full` before each commit, opt in with
+`git config --local core.hooksPath .githooks`. The hook tests the working tree,
+not an isolated staged snapshot, and never starts a VM.
 
-Packaging has no automatic full-pass receipt gate. For an authorized release,
-follow the [release checkpoint](leaf.md#release-checkpoint): retain source/build
-identity, exact ZIP/executable/catalog hashes and logs, and test the final artifact.
+Packaging does not run tests automatically. Follow the
+[release checklist](leaf.md#release-checkpoint) before distributing a build.
 
 ## What is automated
 
-Use the test source for individual cases and assertions; keep product contracts
-in [agent requirements](agent-requirements.md), not a second prose inventory here.
+See the linked tests for individual cases and the [behavior reference](behavior.md)
+for details of the app’s design.
 
 | Area | Main coverage |
 | --- | --- |
@@ -89,7 +86,7 @@ in [agent requirements](agent-requirements.md), not a second prose inventory her
 Synthetic SDL controller events exercise handlers, not controller discovery,
 GUID mappings or physical driver events. Pixel assertions are bounded render checks,
 not whole-screen visual-quality guarantees. VM instruction/query-plan budgets are
-not SD-card benchmarks. See [hardware acceptance](hardware-test.md).
+not SD-card benchmarks. See [device smoke test](hardware-test.md#device-smoke-test).
 
 ## Screenshots and reproducible input
 
@@ -146,8 +143,8 @@ lldb -- ./build/native/pocket-chess --pack build/native/sample.sqlite3 --progres
 
 Startup logs identify SDL driver/renderer and window/drawable dimensions.
 The installed macOS `sdl2-compat` can hang during full-app ASan startup.
-Use `make sanitize`; full-app `make asan` is separately opt-in, not a workaround
-to run automatically. Report blockers rather than silently dropping checks.
+Use `make sanitize` for the fast sanitizer profile. `make asan` is a separate
+full-app profile.
 
 ### Battery-conscious redraw checks
 
@@ -173,44 +170,32 @@ exercise the layer owning the decision and, where needed, the production adapter
 
 ## Test the packaged ARM executable
 
-Only when ARM testing (or all three test tiers) is explicitly requested, use this procedure from the
-project root. On this Apple Silicon Mac, **Colima is the installed open-source
-container runtime**; `docker` is its command-line client. Docker Desktop is not
-required. A missing `/var/run/docker.sock` does not mean the tools are missing:
-Colima may simply be stopped, or the client may be using the wrong context.
+Run these commands from the repository root. On macOS, Colima provides a
+Docker runtime without Docker Desktop; see [setup](leaf.md#cross-build) if
+needed. Prepare the [ARM Stockfish export](dev-engine.md#leaf-package) first.
 
-### 1. Check the existing runtime (user-managed lifecycle)
-
-**The user starts and stops Colima. Agents must not run `colima start` or
-`colima stop`.** Check Docker connectivity first:
+### 1. Check Docker connectivity
 
 ```sh
 docker context ls
 docker info
-# Supplemental diagnostic only; a failure is not proof the VM is stopped:
-colima status
 ```
 
-Under Safehouse/sandbox permissions, `colima status` can report "not running"
-even when Colima is running. Access to Lima's status socket (`ha.sock`) may be
-denied with `operation not permitted`, while the Docker socket remains usable.
-A successful `docker info` confirms the runtime is available; proceed without
-attempting to start it.
-
-If `docker info` fails, check the Docker context and `DOCKER_HOST` /
-`DOCKER_CONTEXT` overrides before concluding the VM is stopped. If startup is
-needed, ask the user to start their existing Colima VM, then retry `docker info`.
-Do not install Docker Desktop or replace/recreate the existing VM just because
-a socket is unavailable.
+If `docker info` works, the runtime is ready even if `colima status` cannot
+access Lima’s status socket. If Docker cannot connect, check the active context
+and any `DOCKER_HOST` or `DOCKER_CONTEXT` overrides. If you use Colima and its
+VM is stopped, run `colima start`, then retry `docker info`.
 
 ### 2. Rebuild the ARM executable from the current working tree
 
 The test runner does **not** rebuild the app. An old ZIP tests old code, even if
-its version string matches `VERSION`. Rebuild with the pinned SDK image:
+its version string matches `VERSION`. Rebuild with the pinned SDK image. Set `engine_export` to the absolute path of
+your ARM engine export, then keep using the same shell for the remaining steps:
 
 ```sh
 toolchain_image='ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain@sha256:3fa668ce6d399f57f1d391e8a8253f5017ab6d52e71b97ce5b1e955868124014'
-docker run --rm -v "$PWD:/work" -v "$HOME/src/stockfish_mlp1/dist/engines:/stockfish-export:ro" -w /work "$toolchain_image" sh -c \
+engine_export='/absolute/path/to/arm-engine-export'
+docker run --rm -v "$PWD:/work" -v "$engine_export:/stockfish-export:ro" -w /work "$toolchain_image" sh -c \
   'cmake -S . -B build/leaf -DPOCKET_ENGINE_DIR=/stockfish-export -DCMAKE_TOOLCHAIN_FILE="$CMAKE_TOOLCHAIN_FILE" -DPython3_EXECUTABLE=/usr/bin/python3 -DPOCKET_HANDHELD=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release && cmake --build build/leaf --parallel 4'
 ```
 
@@ -220,7 +205,7 @@ needed.
 
 ### 3. Create a separate, current test ZIP
 
-Packaging defaults to `build/puzzles-1000000.sqlite3`; it must match the current
+Packaging defaults to `catalogs/puzzles-1000000.sqlite3`; it must match the current
 catalog schema. See [catalog upgrades](storage.md#upgrade-existing-exported-catalogs)
 for an existing older export. Do not download/reimport the database just to test.
 For an offline ten-puzzle package, append `--catalog build/leaf/sample.sqlite3`
@@ -275,7 +260,7 @@ calendar-navigation replay registered in native CTest. Run these too for complet
 calendar coverage; this uses the same SDK/runtime and the packaged executable:
 
 ```sh
-docker run --rm -i -v "$PWD:/work" -v "$HOME/src/stockfish_mlp1/dist/engines:/stockfish-export:ro" -w /work "$toolchain_image" sh -s <<'CONTAINER'
+docker run --rm -i -v "$PWD:/work" -v "$engine_export:/stockfish-export:ro" -w /work "$toolchain_image" sh -s <<'CONTAINER'
 set -eu
 cmake --build build/leaf-arm-test/unit-build --target test-activity --parallel 4
 "$SYSROOT/lib/ld-linux-aarch64.so.1" --library-path "$SYSROOT/lib:$SYSROOT/usr/lib" build/leaf-arm-test/unit-build/test-activity
@@ -283,19 +268,16 @@ SDL_VIDEODRIVER=dummy build/leaf-arm-test/run-app --pack build/leaf-arm-test/uni
 CONTAINER
 ```
 
-### 6. Report precisely; leave shutdown to the user
+### 6. Record results
 
-Do not stop Colima after testing; its lifecycle is user-managed, including when
-the user started it for this run. Report completion so the user can decide when
-to stop it.
-
-Report skipped tests separately from passes, and distinguish ARM VM checks from
-physical handheld verification. These
-commands do not deploy to the device or open the player's real history database.
+Record passes, skips and failures separately. These checks run the packaged
+executable with a test SDL; they do not deploy to the device or use your progress
+file. If you started Colima just for this run, you can stop it afterward with
+`colima stop`.
 
 ## Activity calendar
 
-For an explicitly requested focused calendar replay:
+To run the focused calendar replay:
 ```sh
 SDL_VIDEODRIVER=dummy build/native/pocket-chess \
   --pack build/native/sample.sqlite3 --software --replay tests/replays/activity.replay
@@ -336,15 +318,10 @@ uv run tools/test_pipeline_sampling.py
 This uses an existing archive (no downloads) and writes ignored
 `build/pipeline-sampling/` catalogs/reports. Consult `--help` for sizes/filter/seed
 overrides. It checks sampling distributions and SQLite integrity, not chess legality;
-run the app's `--validate-db` separately. It authorizes no other full suite.
+run the app's `--validate-db` separately.
 
-## Keep device testing small
+## Test on your handheld
 
-Routine changes use native fast tests. Authorized ARM/VM checks validate ARM
-instructions and the packaged app with a test SDL, **not** LoongOS, KMSDRM, GPU,
-physical mappings or battery behavior. No trustworthy full device emulator is
-configured. Device access itself requires authorization.
-
-Reserve short on-device acceptance for Leaf discovery/launch/exit, library resolution,
-display legibility, actual controls/repeat, suspend/reconnect and noexec SD handling.
-See [Leaf deployment](leaf.md) and [hardware checklist](hardware-test.md).
+Headless ARM tests check the packaged app, not LoongOS, KMSDRM, GPU performance,
+physical mappings, or battery life. Use the [device smoke test](hardware-test.md#device-smoke-test)
+for launch and exit, display, controls, suspend/reconnect, and SD-card handling.

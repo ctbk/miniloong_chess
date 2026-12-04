@@ -24,7 +24,7 @@ class DevLaunchTests(unittest.TestCase):
     def test_dev_uses_app_default_even_with_a_million_puzzle_export(self):
         for build in ("build/native", "build/alternate"):
             with self.subTest(build=build), tempfile.TemporaryDirectory() as folder:
-                catalog = Path(folder) / "build/puzzles-1000000.sqlite3"
+                catalog = Path(folder) / "catalogs/puzzles-1000000.sqlite3"
                 catalog.parent.mkdir()
                 catalog.touch()  # Presence only; dry-run never opens it.
                 args = self.launch_arguments("ARGS=", "DEV_CATALOG=", f"DEBUG_BUILD={build}", cwd=folder)

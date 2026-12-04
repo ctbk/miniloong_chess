@@ -1,4 +1,4 @@
-"""Check slow-test opt-ins without executing the slow tests themselves."""
+"""Check the build and test workflow without executing slow suites."""
 import ast
 import importlib.util
 import os
@@ -40,6 +40,52 @@ class TestTierTests(unittest.TestCase):
                 self.assertIn("--output-on-failure", command)
                 if target in ("check", "sanitize"):
                     self.assertEqual(command[command.index("-L") + 1], "fast")
+
+    def test_clean_removes_only_build_tree(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            preserved = tuple(root / name for name in
+                              ("catalogs", ".local/engine-export", "artifacts", "dist", "external profile"))
+            for path in (root / "build/native", root / "build/leaf", root / "build/custom", *preserved):
+                path.mkdir(parents=True)
+                (path / "artifact").touch()
+
+            subprocess.run(["make", "-f", str(ROOT.parent / "Makefile"), "clean",
+                            "DEBUG_BUILD=external profile"], cwd=root, capture_output=True, check=True)
+
+            self.assertFalse((root / "build").exists())
+            for path in preserved:
+                self.assertTrue((path / "artifact").is_file(), path)
+
+    def test_clean_protects_legacy_inputs(self):
+        for name in ("engine-export/build-info.json", "puzzle-import/lichess_db_puzzle.csv.zst",
+                     "puzzles-1000000.sqlite3"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                legacy = root / "build" / name
+                legacy.parent.mkdir(parents=True)
+                legacy.touch()
+
+                result = subprocess.run(["make", "-f", str(ROOT.parent / "Makefile"), "clean"],
+                                        cwd=root, capture_output=True, text=True)
+
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Refusing to delete legacy input", result.stderr)
+                self.assertTrue(legacy.is_file())
+
+    def test_clean_refuses_symlinked_build_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / "elsewhere/native"
+            profile.mkdir(parents=True)
+            (root / "build").symlink_to(profile.parent, target_is_directory=True)
+
+            result = subprocess.run(["make", "-f", str(ROOT.parent / "Makefile"), "clean"],
+                                    cwd=root, capture_output=True, text=True)
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("symlinked build directory", result.stderr)
+            self.assertTrue(profile.is_dir())
 
     def test_ui_groups_partition_all_tests_without_running_them(self):
         ui = load_probe("test_ui")

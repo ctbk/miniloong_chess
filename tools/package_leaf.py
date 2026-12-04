@@ -16,7 +16,7 @@ else:
     from puzzle_db import APPLICATION_ID, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CATALOG = ROOT / "build/puzzles-1000000.sqlite3"
+DEFAULT_CATALOG = ROOT / "catalogs/puzzles-1000000.sqlite3"
 DEFAULT_PUZZLE_COUNT = 1000000
 # The pipeline can add up to 1,000 puzzles in each of the two highest streak bands.
 DEFAULT_MAX_PUZZLE_COUNT = DEFAULT_PUZZLE_COUNT + 2000
@@ -37,7 +37,7 @@ def package(binary, output, catalog=None, engine_dir=None, rasterizer=None):
             raise ValueError(
                 f"Default 1M-puzzle catalog missing: {catalog}. Generate it first: "
                 "uv run tools/puzzle_pipeline.py --min-popularity 80 --limit 1000000 "
-                "--seed 42 --export 'build/puzzles-{size}.sqlite3' "
+                "--seed 42 --export 'catalogs/puzzles-{size}.sqlite3' "
                 "(use --download first if the source is not cached), or pass --catalog FILE.")
     with closing(sqlite3.connect(catalog.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if (db.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID or
@@ -138,7 +138,7 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--catalog", type=Path,
-                        help="override the default 1M catalog at build/puzzles-1000000.sqlite3")
+                        help="override the default 1M catalog at catalogs/puzzles-1000000.sqlite3")
     parser.add_argument("--engine-dir", type=Path,
                          help="override the required bundle location (default: engines/ beside the binary)")
     parser.add_argument("--rasterizer", type=Path,

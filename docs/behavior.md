@@ -1,19 +1,15 @@
-# Detailed project requirements for coding agents
+# Gameplay and implementation reference
 
-These are product contracts, not a test inventory. Read the subsections relevant
-to the change, using the task map in [AGENTS.md](../AGENTS.md#required-reading-by-task).
-Preserve documented decisions unless the user requests a change. Inspect the owning
-code/tests for implementation details; flag discrepancies rather than assuming
-either stale prose or current behavior settles intent. Paths in backticks are
-relative to the repository root.
+This reference describes how Pocket Chess behaves and the constraints that keep
+it portable and responsive. Start with the [controls](../README.md#controls) if
+you’re playing, or the [development guide](development.md) if you’re changing the app.
 
 ## Goal and targets
 
-- Build an offline, D-pad-first chess puzzle app for the Miniloong Pocket 1.
-- The user's device runs Leaf on top of stock LoongOS. Keep the C++17/SDL2 app
-  portable to other Linux handhelds; Android is not a target.
-- Native macOS development is the primary fast feedback loop. Minimize device
-  testing, but do not describe desktop tests as firmware/hardware emulation.
+Pocket Chess is an offline, D-pad-first C++17/SDL2 puzzle app for the Miniloong
+Pocket One running Leaf on stock LoongOS. It is designed to be portable to other
+Linux handhelds; Android is not a target. Native macOS and Linux builds are useful
+for development, but do not emulate the handheld’s firmware or hardware.
 
 ### Sound
 
@@ -44,7 +40,7 @@ relative to the repository root.
   reap children, and wake SDL with an event rather than polling/redrawing at idle.
   Bundle GPL notice, corresponding source and provenance with every engine binary.
 - Options includes persisted "On a wrong move":
-  Take back (default) or Evaluation + takeback. See [engine operation](dev-engine.md#on-a-wrong-move-testing-setting):
+  Take back (default) or Evaluation + takeback. See [engine operation](dev-engine.md#on-a-wrong-move):
   compare the expected solution move and legal wrong move from the SAME current
   decision FEN, with setup already applied (one 500ms MultiPV=2 search restricted
   to the two candidate moves, Hash=16 MiB/Threads=1). Associate scores with PV root
@@ -52,10 +48,8 @@ relative to the repository root.
   not a final-position diff. Mate notation requires a legal replayable mating PV
   matching the reported winner/distance. Do not add a prose mate claim alongside
   the `#N`/`-#N` evaluation or infer mate absence from a short search.
-  Promotion/material claims require stable net piece-count evidence (captures,
-  recaptures, promotions), with both lines for missed gains and conservative
-  compensation gates. Otherwise fall back to both evaluations. Never equate
-  scores to material.
+  The app displays the two evaluations without turning them into material,
+  promotion, or tactical claims.
   Hold the actual wrong position at the destination until the result is presented,
   then allow 1500ms reading time before the 220ms return. Engine errors must still
   release the hold. No repaint loop during search/reading; Next/Restart/Quit cancel
@@ -74,27 +68,17 @@ relative to the repository root.
   puzzle or add history/rating writes through free play. Terminal positions and
   engine errors must stop searches without polling/retry loops.
 
-## Read and navigate
-
-- `README.md`: setup, controls, features, and current limitations.
-- `docs/development.md`: source map and contribution/verification workflow.
-- `docs/testing.md`: headless integration tests, replays, screenshots, sanitizers.
-- `docs/hardware.md`, `docs/leaf.md`: hardware research and deployment assumptions.
-- `THIRD_PARTY.md`, `sources.lock.json`: licenses and pinned upstream provenance.
-
 ## Build and verification
 
-[AGENTS.md](../AGENTS.md#build-and-verification) owns test authorization and build
-policy; [testing.md](testing.md#test-tiers) owns runnable test procedures. Full suites
-remain opt-in, and only the user manages VM startup/shutdown. For authorized ARM
-testing, follow the complete [fresh-build/test-ZIP procedure](testing.md#test-the-packaged-arm-executable).
+See [testing](testing.md) for native and packaged ARM checks and
+[Leaf packaging](leaf.md) for the release procedure.
 
 The Leaf launcher must exec the staged app so Leaf signals its real PID. Transfer
 cleanup to an app-lifetime owner validated against that PID and executable; remove
 only known staging files, never recursively delete an environment-provided path.
 SIGKILL may leave RAM-only staging files until reboot.
 
-## Behavior to preserve
+## Gameplay and interface
 
 ### Display and sidebar
 
@@ -305,7 +289,7 @@ SIGKILL may leave RAM-only staging files until reboot.
 ### Puzzle Streak
 
 - Practice mode includes Puzzle Streak. A run preselects one fixed rating-ordered
-  ladder using the bands in `thoughts_ideas/STREAK_SELECTION_SIMPLIFIED.md`, ignoring
+  ladder using fixed rating bands, ignoring
   training filters/history/player rating, with no theme exclusions (`equality` is
   eligible). Use the shared `src/streak_bands.def` bounds/quotas and direct indexed
   `(streak_band,random_order,puzzle_key)` seeks with one pivot per run. Stop reading
@@ -432,11 +416,6 @@ SIGKILL may leave RAM-only staging files until reboot.
   use OFFSET-based browsing, or sort the entire catalog randomly. Preserve FULL
   synchronous history transactions and bounded PERSIST journaling for SD use.
 
-## Code exploration and editing
-
-- Prefer rg for exact text and filename searches.
-- Prefer ast-grep for syntactic patterns and bulk rewrites.
-
 ## Data, licenses, and repository hygiene
 
 - Puzzle pipeline exports first perform normal filtered sampling, then add up to
@@ -471,5 +450,3 @@ SIGKILL may leave RAM-only staging files until reboot.
 - Keep generated binaries, routine screenshots, debug symbols, imported packs,
   full database downloads, virtual environments, and secrets out of Git. The
   three curated README screenshots in `docs/images/` are the exception.
-- Do not overwrite unrelated user work. Commit/push only when requested; never
-  create a remote, publish a package, or touch the device without authorization.

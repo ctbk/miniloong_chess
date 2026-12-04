@@ -25,7 +25,7 @@ else:
 
 
 DATABASE_URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst"
-DEFAULT_SOURCE = Path("build/puzzle-import/lichess_db_puzzle.csv.zst")
+DEFAULT_SOURCE = Path(__file__).resolve().parents[1] / "catalogs/lichess_db_puzzle.csv.zst"
 CATALOG_FIELDS = ("PuzzleId", "FEN", "Moves", "Rating", "Themes")
 DIFFICULTY_BIN_WIDTH = 250
 DEFAULT_MAX_RD = 78

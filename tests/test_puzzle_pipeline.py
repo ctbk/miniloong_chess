@@ -659,6 +659,12 @@ class DownloadTests(unittest.TestCase):
         self.urlopen = patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_default_download_uses_catalogs_directory(self):
+        expected = Path(__file__).resolve().parents[1] / "catalogs/lichess_db_puzzle.csv.zst"
+        with patch.object(pipeline, "download_latest", return_value=False) as download, redirect_stderr(io.StringIO()):
+            pipeline.main(["--download"])
+        download.assert_called_once_with(expected)
+
     def response(self, body=b"compressed archive", **headers):
         response = io.BytesIO(body)
         response.status = 200

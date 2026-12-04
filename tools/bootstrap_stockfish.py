@@ -11,7 +11,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPORT = ROOT / "build" / "engine-export"
+EXPORT = ROOT / ".local" / "engine-export"
 UPSTREAM = "https://github.com/official-stockfish/Stockfish.git"
 COMMIT = "c3483fa9a7d7c0ffa9fcc32b467ca844cfb63790"
 SOURCE_ARCHIVE = "corresponding-source.tar.gz"

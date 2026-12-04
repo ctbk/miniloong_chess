@@ -21,23 +21,20 @@ Sources:
 - [KiboTEK specifications, Cortex-A55 and brightness](https://www.kibotek.com/en/kibonews/miniloong-pocket-1-available-at-kibotek/)
 - [ROCKNIX report](https://retrohandhelds.gg/rocknix-on-the-miniloong-pocket-1-transformative/)
 
-## Deployment remains firmware-specific
+## Firmware and porting
 
-**Selected firmware: Leaf on stock LoongOS.** See [Leaf deployment](leaf.md) for
-its published aarch64 SDK, `.pak` format, and current Apps discovery layout.
-Leaf's upstream toolchain documents a probed aarch64/glibc 2.38 baseline; the
-user's installed version and runtime behavior still require verification.
+**Supported setup: Leaf on stock LoongOS.** See the [handheld install guide](hardware-test.md)
+or [build a Leaf PAK](leaf.md). Leaf’s toolchain documents an aarch64/glibc 2.38 baseline.
 
 A 64-bit CPU does **not** establish the installed userspace ABI. Before choosing a
 toolchain, run `uname -m`, `getconf LONG_BIT`, `ldd --version`, and inspect the
 installed SDL2 on the actual device. Record firmware/version and controller GUID.
-The original `packaging/launch.sh` is firmware-neutral. The separate Leaf
-packaging follows upstream documentation but is not yet verified on hardware.
-Other firmware such as ROCKNIX may need a different package.
+The generic `packaging/launch.sh` is firmware-neutral; `packaging/leaf/` contains
+the Leaf-specific launcher and manifest. Other firmware such as ROCKNIX may need
+a different package.
 
 For a port, build against that firmware's sysroot/SDK, including its SDL2.
-Use CMake's `CMAKE_TOOLCHAIN_FILE` support or override `CXX` and `SDL_CONFIG` in
-Make. Do not link against macOS SDL or assume generic aarch64 glibc matches the
+Pass a CMake toolchain file with `-DCMAKE_TOOLCHAIN_FILE=...`. Do not link against macOS SDL or assume generic aarch64 glibc matches the
 handheld. Cross-compilation requires a Linux-targeting toolchain, not just an
 architecture flag. Android is deliberately not targeted.
 

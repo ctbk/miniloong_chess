@@ -1,10 +1,10 @@
 # SQLite catalogs, history, and SD-card policy
 
 Runtime uses SQLite 3.24+, SDL2 and bundled Stockfish 11; Python and networking are
-host import tools only. This guide explains persistence choices and safe operations.
-Exact SQL/validation belongs to [src/database.cpp](../src/database.cpp);
-the interface is [src/database.hpp](../src/database.hpp). Product contracts remain
-in [agent requirements](agent-requirements.md#persistence-and-history).
+host import tools only. To keep your progress when updating or changing catalogs, see
+[history location, updates, and backups](#history-location-updates-and-backups).
+For development, see the [SQLite implementation](../src/database.cpp), its
+[interface](../src/database.hpp), and the [persistence reference](behavior.md#persistence-and-history).
 
 ## Two databases, one query engine
 
@@ -64,7 +64,7 @@ History/performance; missing IDs must not erase historical events.
 `player_state.last_rated_at` advances only in a successful rated transaction.
 Inactivity adds uncertainty, not rating decay or renewed calibration; a NULL
 timestamp establishes a baseline without invented aging. Detailed numeric
-contracts live in [selection and rating requirements](agent-requirements.md#selection-and-rating)
+contracts live in [selection and rating reference](behavior.md#selection-and-rating)
 and [rating.hpp](../src/rating.hpp), with independent numeric references in
 [controller tests](../tests/test_controller.cpp).
 
@@ -127,13 +127,13 @@ progress/activity and advance the run; invalid saved IDs skip without replacemen
 Finishing atomically writes a positive-score summary and removes active state.
 This preserves the exact current puzzle across power loss, rather than regenerating
 a supposedly equivalent ladder. Run/dialog/input rules belong to
-[Puzzle Streak requirements](agent-requirements.md#puzzle-streak), not this storage guide.
+[Puzzle Streak behavior reference](behavior.md#puzzle-streak).
 
 ### Upgrade existing exported catalogs
 
 Exit every app reading the catalog first:
 ```sh
-python3 tools/upgrade_puzzle_db.py build/puzzles-100000.sqlite3 build/puzzles-50000.sqlite3
+python3 tools/upgrade_puzzle_db.py catalogs/puzzles-100000.sqlite3 catalogs/puzzles-50000.sqlite3
 ```
 
 The host tool upgrades v1–v3 to v4 through a temporary sibling SQLite backup,
@@ -201,12 +201,9 @@ launcher chooses, in order:
 2. `$SHARED_USERDATA_PATH/PocketChess/progress.sqlite3`
 3. `$HOME/.userdata/shared/PocketChess/progress.sqlite3`
 
-The app creates the parent directory, keeps history on persistent storage, and the launcher stages
-the app and engine executables in `/tmp` for noexec SD mounts. It uses `exec`, so
-Leaf tracks/signals the actual app rather than a parent shell. A PID-bound ownership
-marker transfers cleanup to the app; after engine/database teardown it removes only
-that launch's known staging files. Do not replace `launch.sh` with
-an older one that lacks this explicit path.
+The app creates the parent directory if needed. Progress stays on persistent
+storage even though the [launcher](leaf.md#how-the-launcher-works) stages the
+executables under `/tmp`.
 
 Without the Leaf launcher, the app tries `USERDATA_PATH`, `SHARED_USERDATA_PATH`,
 then `$XDG_DATA_HOME/pocket-chess`; finally macOS uses
@@ -231,7 +228,7 @@ make backup-progress    # snapshot current history to progress.backup.sqlite3 be
 make restore-progress   # overwrite current history with that backup
 ```
 
-They use the same environment/path precedence as the app (on this Mac, normally
+They use the same environment/path precedence as the app (on macOS, normally
 `~/Library/Application Support/PocketChess/progress.sqlite3`). Re-running backup
 replaces the previous backup. Restore replaces all progress, activity, rating,
 preferences and resume state with the snapshot, without migration/recalculation;
@@ -254,13 +251,20 @@ build. Their tests use isolated fixture databases and never the real player's hi
 
 Native app builds generate `data/puzzles.sqlite3` inside the build directory
 from the tracked `data/starter.tsv`. Tests keep their separate ten-puzzle fixture.
+Keep downloaded source archives and manually exported puzzle packs in the
+Git-ignored `catalogs/` directory, separate from CMake outputs in `build/` and
+from player progress. If upgrading an existing checkout, move the archive
+and its HTTP sidecar from `build/puzzle-import/` and the exported
+`build/puzzles-*.sqlite3` packs you want to keep into `catalogs/`; no re-import
+is needed.
+
 No download is implicit. Runtime accepts SQLite, not TSV. For an existing source:
 ```sh
 python3 tools/build_puzzle_db.py data/sample.tsv build/sample.sqlite3
-python3 tools/import_puzzles.py /path/to/puzzles.csv build/puzzles.sqlite3 \
+python3 tools/import_puzzles.py /path/to/puzzles.csv catalogs/puzzles.sqlite3 \
   --limit 100000 --min-rating 800 --max-rating 2000
-./build/release/pocket-chess --validate-db build/puzzles.sqlite3
-./build/release/pocket-chess --pack build/puzzles.sqlite3 --progress :memory:
+./build/release/pocket-chess --validate-db catalogs/puzzles.sqlite3
+./build/release/pocket-chess --pack catalogs/puzzles.sqlite3 --progress :memory:
 ```
 
 The basic importer takes first matching rows, not a random sample. Builders check
@@ -289,14 +293,14 @@ uv run tools/puzzle_pipeline.py --download
 
 # Existing archive, filtered statistics and representative export.
 uv run tools/puzzle_pipeline.py --min-popularity 80 --limit 50000 --seed 42 \
-  --stats --export build/sample-50000.sqlite3
+  --stats --export catalogs/sample-50000.sqlite3
 
 # Existing plain CSV needs no compressed-input dependency.
 python3 tools/puzzle_pipeline.py --source /path/to/puzzles.csv --stats \
-  --export build/local.sqlite3
+  --export catalogs/local.sqlite3
 ```
 
-Default input is `build/puzzle-import/lichess_db_puzzle.csv.zst`. Keep its
+Default input is `catalogs/lichess_db_puzzle.csv.zst`. Keep its
 `.http.json` sidecar for conditional HTTP reuse; interrupted/failed downloads do
 not replace the old archive. Changed input/URL or invalid validators require a
 fresh transfer. Stats/exports never download implicitly.
@@ -339,11 +343,11 @@ describes normally filtered source. Consult `--help` and
 ```sh
 uv run tools/puzzle_pipeline.py --min-popularity 80 \
   --limit 10000,50000,100000,500000,1000000 --seed 42 --stats \
-  --export build/puzzles.sqlite3
+  --export catalogs/puzzles.sqlite3
 ```
 
 Writes `puzzles-10000.sqlite3`, etc. `--sizes` aliases `--limit`;
-`--export 'build/puzzles-{size}.sqlite3'` controls naming. Children are subsets
+`--export 'catalogs/puzzles-{size}.sqlite3'` controls naming. Children are subsets
 of every larger output, sampled from enriched parents. Reproducibility requires
 the same **complete size list**; independent smaller exports are not nested.
 Reserve disk space for staged records and the entire output family.

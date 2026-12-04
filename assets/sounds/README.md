@@ -13,8 +13,8 @@ retain that license. See [the bundled license](CC-BY-NC-SA-4.0.txt) and
 Redistribution must retain attribution, identify the conversion, be noncommercial,
 and comply with ShareAlike; commercial use requires separate permission.
 
-The user supplied the original MP3 files under `assets/`. Their Git blob hashes
-exactly match these files at Lila revision `089ffa1402afbeb5b6370d4e2763e674cab43cae`:
+The original MP3 files are in `assets/`. Their Git blob hashes
+match these upstream files at Lila revision `089ffa1402afbeb5b6370d4e2763e674cab43cae`:
 
 - [public/sound/lisp/Move.mp3](https://github.com/lichess-org/lila/blob/089ffa1402afbeb5b6370d4e2763e674cab43cae/public/sound/lisp/Move.mp3)
 - [public/sound/lisp/PuzzleStormGood.mp3](https://github.com/lichess-org/lila/blob/089ffa1402afbeb5b6370d4e2763e674cab43cae/public/sound/lisp/PuzzleStormGood.mp3)
@@ -37,7 +37,7 @@ ffmpeg -i assets/PuzzleStormEnd.mp3 -map_metadata -1 -ac 1 -ar 22050 -c:a pcm_s1
 Builds and runtime never invoke ffmpeg. Conversion preserves the original
 playback speed and levels; it only downmixes, resamples and removes metadata.
 
-SHA-256 provenance for the supplied and converted files:
+SHA-256 checksums for the original and converted files:
 
 ```text
 2b161d54b1cbdb683175b09c29cc65a5575c635e9d946e52ae471dcbf69f727d  assets/Move.mp3

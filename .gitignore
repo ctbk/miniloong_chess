@@ -1,4 +1,7 @@
 /build/
+/.local/
+/artifacts/
+/catalogs/
 /dist/
 /screenshots/
 __pycache__/

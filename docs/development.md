@@ -49,7 +49,7 @@ implementation. C++ owns runtime behavior, and Python is host tooling only.
 | `tools/evaluate_explanations.cpp` | Host-only Stockfish corpus audit using the production explanation classifier |
 | `packaging/` | Generic handheld launcher and Leaf-specific manifest/launcher |
 | `assets/`, `vendor/`, `sources.lock.json` | Bundled artwork, dependency sources/licenses, upstream pins and hashes |
-| `data/sample.tsv` | Ten CC0 Lichess puzzles used by the app and tests |
+| `data/starter.tsv`, `data/sample.tsv` | 10,000-puzzle desktop starter catalog and ten-puzzle test fixture (CC0) |
 
 ## Work locally first
 
@@ -84,9 +84,15 @@ C++ formatting is defined by `.clang-format` (four spaces, 120 columns):
 Do not format vendored sources. Check without edits using
 `clang-format --dry-run --Werror src/*.cpp src/*.hpp src/*.mm`.
 
-Run from the repository root. Build products, screenshots, sanitizer executables,
-and debug symbols live under the ignored `build/` directory. `make clean` removes
-the named executables, not all screenshots or unrelated build-directory contents.
+Run from the repository root. Treat `build/` as disposable: `make clean` removes
+it in full, including ARM builds, test artifacts, and custom profiles inside it.
+It does not follow a symlinked `build/` or delete a `DEBUG_BUILD` path outside
+`build/`. Keep the native Stockfish export in `.local/engine-export/`, imported
+puzzle packs in `catalogs/`, packages in `dist/`, and any screenshots, scripts,
+or reports you want to retain in `artifacts/`. These directories are ignored by
+Git and untouched by `make clean`. The target refuses to run if it finds an
+engine export or puzzle data in the old default locations under `build/`.
+
 `make deps` is only needed when deliberately restoring missing pinned files;
 ordinary builds use the committed copies and do not access the network.
 
@@ -123,7 +129,7 @@ Build and run a 200 ms-per-position audit with:
 ```sh
 cmake --build build/native --target evaluate-explanations --parallel 4
 ./build/native/evaluate-explanations \
-  --database build/puzzles-100000.sqlite3 \
+  --database catalogs/puzzles-100000.sqlite3 \
   --engine build/native/engines/stockfish-11 \
   --output build/explanation-audit.tsv \
   --movetime 200 \
@@ -143,9 +149,9 @@ Stockfish process. Results are written in puzzle-key order even when workers fin
 out of order, and the terminal progress bar shows completion, throughput, elapsed
 time, and ETA.
 
-Routine `make check`/`make test` and `make sanitize` are fast-only. Full native,
-sanitized-native, and ARM runs require explicit user requests (`check-full`,
-`sanitize-full`, `check-arm`, or `check-all`). Those native full profiles use
+Routine `make check`/`make test` and `make sanitize` are fast-only. For broader
+coverage, opt in with `make check-full`, `make sanitize-full`, `make check-arm`,
+or `make check-all`. The native full profiles use
 `build/full/` and `build/sanitize-full/`. CMake defaults to `POCKET_FULL_TESTS=OFF`;
 full registration is opt-in, with `fast`/`full` labels. See [test tiers](testing.md#test-tiers).
 
@@ -193,11 +199,11 @@ the workflow's presence is not evidence that a remote CI run has succeeded.
 
 ## Verification expectations
 
-1. Preserve the product behavior documented in [AGENTS.md](../AGENTS.md).
+1. Check the [behavior reference](behavior.md) for the feature you’re changing.
 2. Add/update core tests for chess state, timing, or sizing calculations.
 3. Add/update SDL replay and screenshot assertions for input/rendering changes.
-4. Run fast `make check`; run fast `make sanitize` for C++ behavior changes. Do not
-   execute full native/VM suites unless the user explicitly requests them.
+4. Run `make check` and use `make sanitize` for C++ behavior changes. See the
+   [test tiers](testing.md#test-tiers) for broader coverage.
 5. Keep [testing instructions](testing.md), README controls/features, and any
    affected deployment/license documentation consistent with the implementation.
 6. Review the diff and ensure generated files and secrets are not staged.
@@ -207,21 +213,16 @@ one-move mates, longer tactics, rook endgames, forks, and promotion. Tests valid
 every line and solve the entire pack through both keyboard and controller input.
 Artificial special-move positions in tests are fixtures, not claimed Lichess rows.
 
-Native desktop behavior has been tested locally, including Cocoa/Metal drawable
-sizing. Leaf's Docker cross-build and ZIP assembly have also succeeded locally;
-installed firmware ABI, physical button mapping, and launcher integration still
-require verification. Use the limited device
-acceptance checklist in [Leaf deployment](leaf.md); do not replace it with a claim
-that desktop or generic ARM testing emulates the handheld.
+For changes to the launcher, display, or physical controls, use the
+[device smoke test](hardware-test.md#device-smoke-test). Desktop and headless
+ARM runs don’t exercise the handheld’s display driver or controller.
 
 ## Repository and licensing
 
 The repository uses `main`. Commit source, tests, documentation, the small sample
 pack, and the pinned third-party files needed for offline builds. Keep imported
 packs, database archives/CSV, build products, virtual environments, and secrets
-untracked. No remote is configured by the initial setup; publishing is a separate
-decision. Use focused commits describing outcomes, and do not change global Git
-identity/configuration as part of project maintenance.
+untracked. Use focused commits describing the change and its purpose.
 
 Read [third-party notices](../THIRD_PARTY.md) before adding dependencies, replacing
 artwork, packaging, or distributing. See [LICENSING.md](../LICENSING.md) for the

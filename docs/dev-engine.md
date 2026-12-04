@@ -11,7 +11,7 @@ SDL-free `POCKET_BUILD_APP=OFF` builds only test/model libraries, not an alterna
 Run `make stockfish` once from the repository root on Apple Silicon macOS or
 x86-64 Linux. It uses Git to fetch the pinned Stockfish 11 revision, builds with
 `clang++` on macOS or `g++` on Linux, and writes the export to the ignored
-`build/engine-export/` directory. It records the compiler and build command
+`.local/engine-export/` directory. It records the compiler and build command
 alongside the executable, license and exact source archive. Linux CI runs the
 same target. Subsequent runs reuse the completed export; plain app builds do not
 fetch or compile Stockfish.
@@ -32,10 +32,13 @@ make dev ARGS='--desktop --progress :memory:'
 ```
 
 Set `POCKET_ENGINE_DIR` through `CMAKE_ARGS` if your export lives elsewhere:
-`make dev CMAKE_ARGS='-DPOCKET_ENGINE_DIR=/path/to/engines'`. Existing CMake
-build directories retain their cached engine path. To switch one to the new
-repo-local export, pass `-DPOCKET_ENGINE_DIR="$PWD/build/engine-export"` when
-configuring that build directory.
+`make dev CMAKE_ARGS='-DPOCKET_ENGINE_DIR=/path/to/engines'`.
+
+If upgrading an existing checkout, move `build/engine-export/` to
+`.local/engine-export/` to reuse it without downloading or rebuilding Stockfish.
+After saving any other files you want to keep from `build/`, run `make clean`
+to discard CMake caches that point to the old path. To keep an existing build
+directory instead, reconfigure it with `-DPOCKET_ENGINE_DIR="$PWD/.local/engine-export"`.
 
 The equivalent manual commands after setup are:
 
@@ -70,7 +73,7 @@ Controls remain fixed at y=498. Completion themes start at y=156 and retain the
 nine-line limit at the shared 26px body spacing in all builds. The assessment
 clears at final puzzle completion, so no evaluation row needs reserving there.
 
-## On a wrong move (testing setting)
+## On a wrong move
 
 Open Options with Tab/Select and select **On a wrong move**. Confirm or Left/Right
 cycles these three options:
@@ -103,7 +106,6 @@ and app relaunch. It is available in every application build. Illegal
 destinations remain harmless and never launch analysis; legal wrong moves fail the
 visit and update history/rating exactly as before, without another write on completion.
 
-The [feedback contracts](agent-requirements.md#engine-feedback-and-play-on) apply.
 The result wraps at normal text size beneath the headline and includes both evaluations:
 `Solution: +3.2` / `Your move: +0.4`. **Positive favors the player**, including a Black
 solver, irrespective of whose turn the analyzed position has. A legal rejected
@@ -126,9 +128,7 @@ are ignored. Comparison scores are matched by the PV root move, not MultiPV rank
 or the single bestmove (which belongs only to the top candidate). Missing candidate
 scores are engine errors. Every move in a mate
 PV is checked through the chess library. Illegal/overlong mate continuations are shown
-as unavailable. The current 500ms budgets remain development settings, not an
-agreed player-facing budget or device performance measurement. The diagnostic PAK's
-node/depth caps are not silently treated as final application requirements.
+as unavailable. The 500 ms search budget is not a device performance measurement.
 
 The actual wrong board is shown during the hold, including captures, castling and
 the chosen promotion. The real session board/ply/previous last move remain unchanged.
@@ -144,15 +144,16 @@ After presentation, only the reading boundary is scheduled; there is no repaint 
 Next/Restart/Quit cancel pending work. Missing/crashing/timed-out engines show an
 error/unavailable result and still release the hold rather than blocking gameplay.
 
-There is no separate Show why viewer. X only retains its Calendar activity toggle;
-it does nothing on the board. Mate PVs are validated internally to support
-`#N`/`-#N`, not exposed as another navigation mode.
+Mate PVs are validated internally to support `#N`/`-#N`; they are not shown as a
+separate viewer. See the [controls](../README.md#controls) for in-game shortcuts.
 
 ## Leaf package
 
-Use the SDK cross-build procedure in `docs/leaf.md`, with a separate
-`build/leaf` directory. Mount the local export read-only into the
-container (for example at `/stockfish-export`), and add:
+The Leaf build needs an aarch64 Linux engine export containing
+`stockfish-11-mlp1` plus its license, exact source archive and build provenance.
+`make stockfish` only prepares a native export and cannot supply this binary
+from macOS or x86-64 Linux. See the [SDK cross-build procedure](leaf.md#cross-build)
+for mounting the ARM export read-only and passing it to CMake:
 
 ```text
 -DPOCKET_ENGINE_DIR=/stockfish-export
@@ -181,7 +182,8 @@ terminal draws/checkmate, stale/illegal replies, a one-second bestmove budget,
 and no additional history/rating writes. `tests/replays/dev-play-on.replay`
 exercises the production input loop with the one-row `00sHx` explanation fixture;
 it checks frozen feedback, red-highlight screenshots and returning through Restart.
-Packaging tests check optionality, architecture, source inclusion and permissions.
+Packaging tests check that the engine bundle is present, matches the target
+architecture, and includes source and the correct permissions.
 Application builds also register a small `dev-engine-idle` fast test. It
 checks unchanged draw counts across event-free idle intervals and irrelevant input,
 verifies removed E/ZR controls are inert, enables the explanation setting through
@@ -209,7 +211,7 @@ The replay assertion `expect engine-eval explanation` waits for the actual
 comparison result while normal SDL events continue. `dev-engine.replay` verifies
 that the removed E/ZR controls remain inert, including in the assistance modal.
 All move handling still
-uses the production event loop. Full native/ARM tiers require separate approval.
+uses the production event loop. See [test tiers](testing.md#test-tiers) for the full suites.
 
 `tests/replays/dev-explanation.replay` and `dev-play-on.replay` are opt-in full
 tests. CMake reproducibly generates their one-row `engine-fixtures/explanation.sqlite3`

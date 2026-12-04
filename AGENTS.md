@@ -21,16 +21,16 @@ as authority for a behavior change. Follow other rows when a change crosses area
 
 | Task | Contracts and procedures |
 | --- | --- |
-| Rendering, window, sidebar | [Display](docs/agent-requirements.md#display-and-sidebar); animation changes also use [input/animation](docs/agent-requirements.md#input-and-animation) |
-| Gameplay, input, animations, hints or demonstrations | [Input/animation](docs/agent-requirements.md#input-and-animation), [assistance](docs/agent-requirements.md#assistance-and-demonstrations), [encounters](docs/agent-requirements.md#resumption-and-encounter-finalization) |
-| Menus, Calendar, History or performance | [Menus/activity](docs/agent-requirements.md#menus-and-activity); queries also use [storage design](docs/storage.md#two-databases-one-query-engine) |
-| Selection, rating, filters | [Selection/rating](docs/agent-requirements.md#selection-and-rating), [indexed selection](docs/storage.md#indexed-selection) |
-| History, schema, resumption or save failures | [Persistence](docs/agent-requirements.md#persistence-and-history), [encounters](docs/agent-requirements.md#resumption-and-encounter-finalization), [errors](docs/agent-requirements.md#failure-handling), [storage schemas](docs/storage.md#schemas) |
-| Either streak type | [Day streak](docs/agent-requirements.md#day-streak) or [Puzzle Streak](docs/agent-requirements.md#puzzle-streak), plus [streak persistence](docs/storage.md#puzzle-streak-selection) when affected |
-| Sounds, Stockfish, evaluation or play-on | [Sound](docs/agent-requirements.md#sound) or [engine contracts](docs/agent-requirements.md#engine-feedback-and-play-on); [engine procedures](docs/dev-engine.md) |
-| Event loop, deadlines or asynchronous work | [Idle scheduling](docs/agent-requirements.md#idle-scheduling), [redraw checks](docs/testing.md#battery-conscious-redraw-checks) |
-| Build, testing, CI, packaging, ARM/VM or deployment | [Build policy below](#build-and-verification), relevant [test procedure](docs/testing.md) / [Leaf procedure](docs/leaf.md); launcher changes also use [lifecycle contract](docs/agent-requirements.md#build-and-verification) |
-| Assets, dependencies, imports, licensing or redistribution | [Data/licenses](docs/agent-requirements.md#data-licenses-and-repository-hygiene), `THIRD_PARTY.md`, `sources.lock.json`; imports also use [pipeline](docs/storage.md#puzzle-import-pipeline) |
+| Rendering, window, sidebar | [Display](docs/behavior.md#display-and-sidebar); animation changes also use [input/animation](docs/behavior.md#input-and-animation) |
+| Gameplay, input, animations, hints or demonstrations | [Input/animation](docs/behavior.md#input-and-animation), [assistance](docs/behavior.md#assistance-and-demonstrations), [encounters](docs/behavior.md#resumption-and-encounter-finalization) |
+| Menus, Calendar, History or performance | [Menus/activity](docs/behavior.md#menus-and-activity); queries also use [storage design](docs/storage.md#two-databases-one-query-engine) |
+| Selection, rating, filters | [Selection/rating](docs/behavior.md#selection-and-rating), [indexed selection](docs/storage.md#indexed-selection) |
+| History, schema, resumption or save failures | [Persistence](docs/behavior.md#persistence-and-history), [encounters](docs/behavior.md#resumption-and-encounter-finalization), [errors](docs/behavior.md#failure-handling), [storage schemas](docs/storage.md#schemas) |
+| Either streak type | [Day streak](docs/behavior.md#day-streak) or [Puzzle Streak](docs/behavior.md#puzzle-streak), plus [streak persistence](docs/storage.md#puzzle-streak-selection) when affected |
+| Sounds, Stockfish, evaluation or play-on | [Sound](docs/behavior.md#sound) or [engine contracts](docs/behavior.md#engine-feedback-and-play-on); [engine procedures](docs/dev-engine.md) |
+| Event loop, deadlines or asynchronous work | [Idle scheduling](docs/behavior.md#idle-scheduling), [redraw checks](docs/testing.md#battery-conscious-redraw-checks) |
+| Build, testing, CI, packaging, ARM/VM or deployment | [Build policy below](#build-and-verification), relevant [test procedure](docs/testing.md) / [Leaf procedure](docs/leaf.md); launcher changes also use [lifecycle contract](docs/behavior.md#build-and-verification) |
+| Assets, dependencies, imports, licensing or redistribution | [Data/licenses](docs/behavior.md#data-licenses-and-repository-hygiene), `THIRD_PARTY.md`, `sources.lock.json`; imports also use [pipeline](docs/storage.md#puzzle-import-pipeline) |
 
 Navigation: `README.md` covers setup, controls and limitations;
 `docs/development.md` maps the source and development workflow;
@@ -72,7 +72,8 @@ make sanitize                # fast native sanitized tests
   and report blockers. Do not download the full puzzle database or install host
   dependencies merely to test; vendored sources and ten bundled puzzles suffice.
 - Claim Linux CI, cross-builds or device verification only when actually run.
-  On-device deployment and physical mappings remain unverified.
+  The latest app was installed and tested with Leaf 0.7.0; do not infer coverage
+  of specific physical mappings or later artifacts from that report.
 
 ## Architecture and editing
 
@@ -117,3 +118,9 @@ make sanitize                # fast native sanitized tests
 - Read the detailed asset/licensing requirements before changing assets or
   packaging; do not silently import artwork or additional licenses. Every engine
   binary must include its GPL notice, corresponding source and provenance.
+
+### Coding Standards
+
+- when adding comments, do not include specific details that are only relevant to this project (unless it's the head of a module, or a list of params/return values)
+- reduce large blocks to 2 lines max
+- drop comments entirely when the code is self-explanatory.

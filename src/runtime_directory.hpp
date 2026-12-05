@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 namespace pocket {
-// Ownership handed over by the Leaf launcher's exec. Construct before App so
+// Ownership handed over by the handheld launcher's exec. Construct before App so
 // destruction happens only after its engine, SDL and database resources close.
 class RuntimeDirectory {
   public:

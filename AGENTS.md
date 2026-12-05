@@ -3,8 +3,8 @@
 ## Goal and targets
 
 - Build an offline, D-pad-first chess puzzle app for the Miniloong Pocket 1,
-  running Leaf on stock LoongOS. Keep C++17/SDL2 portable to Linux handhelds;
-  Android is not a target.
+  running Leaf on stock LoongOS. Keep C++17/SDL2 portable to Linux handhelds,
+  including the separate [RG35XX 2024 stock port](docs/rg35xx.md). Android is not a target.
 - Native macOS is the primary fast feedback loop. Minimize device testing;
   desktop tests are not firmware/hardware emulation.
 - Runtime must not require networking, Python, a mouse, or a touchscreen.
@@ -29,7 +29,7 @@ as authority for a behavior change. Follow other rows when a change crosses area
 | Either streak type | [Day streak](docs/behavior.md#day-streak) or [Puzzle Streak](docs/behavior.md#puzzle-streak), plus [streak persistence](docs/storage.md#puzzle-streak-selection) when affected |
 | Sounds, Stockfish, evaluation or play-on | [Sound](docs/behavior.md#sound) or [engine contracts](docs/behavior.md#engine-feedback-and-play-on); [engine procedures](docs/dev-engine.md) |
 | Event loop, deadlines or asynchronous work | [Idle scheduling](docs/behavior.md#idle-scheduling), [redraw checks](docs/testing.md#battery-conscious-redraw-checks) |
-| Build, testing, CI, packaging, ARM/VM or deployment | [Build policy below](#build-and-verification), relevant [test procedure](docs/testing.md) / [Leaf procedure](docs/leaf.md); launcher changes also use [lifecycle contract](docs/behavior.md#build-and-verification) |
+| Build, testing, CI, packaging, ARM/VM or deployment | [Build policy below](#build-and-verification), relevant [test procedure](docs/testing.md) / [Leaf procedure](docs/leaf.md) / [RG35XX procedure](docs/rg35xx.md); launcher changes also use [lifecycle contract](docs/behavior.md#build-and-verification) |
 | Assets, dependencies, imports, licensing or redistribution | [Data/licenses](docs/behavior.md#data-licenses-and-repository-hygiene), `THIRD_PARTY.md`, `sources.lock.json`; imports also use [pipeline](docs/storage.md#puzzle-import-pipeline) |
 
 Navigation: `README.md` covers setup, controls and limitations;

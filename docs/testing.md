@@ -80,7 +80,7 @@ for details of the app’s design.
 | Real-loop engine/modal idling | [engine idle](../tests/test_dev_engine_idle.cpp) |
 | Graphics, sound, window/input policy | [graphics](../tests/test_graphics.cpp), [audio](../tests/test_audio.cpp), [sounds](../tests/test_sounds.cpp), [window events](../tests/test_window_events.cpp) |
 | Full UI and catalog scale | [UI groups](../tests/test_ui.py), [catalog](../tests/test_database.py), [replays](../tests/replays/) |
-| Import, sampling, backup, packaging | [pipeline](../tests/test_puzzle_pipeline.py), [backup](../tests/test_progress_backup.py), [package](../tests/test_package_leaf.py) |
+| Import, sampling, backup, packaging | [pipeline](../tests/test_puzzle_pipeline.py), [backup](../tests/test_progress_backup.py), [Leaf package](../tests/test_package_leaf.py), [RG35XX package](../tests/test_package_rg35xx.py) |
 | Leaf launch/exit cleanup | [shutdown](../tests/check_shutdown.py), [runtime ownership](../tests/test_runtime_directory.cpp) |
 
 Synthetic SDL controller events exercise handlers, not controller discovery,

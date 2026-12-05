@@ -86,7 +86,7 @@ class MoreScreen {
                                                                      {Screen::History, "History"}}};
     bool inActivity() const;
     Screen activityTab() const;
-    std::string activityNavigationHints(bool handheld) const;
+    std::string activityNavigationHints(bool handheld, bool menuOpensOptions = false) const;
     const std::vector<MoreRow>& rows() const { return rows_; }
     const std::array<SoundRow, 2>& soundRows() const { return soundRows_; }
     const SoundSettings& soundSettings() const { return sounds_; }

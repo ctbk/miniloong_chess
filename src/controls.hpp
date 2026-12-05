@@ -3,6 +3,9 @@
 #include "rating.hpp"
 
 namespace pocket {
+constexpr const char* optionsControlLabel(bool handheld, bool menuOpensOptions) {
+    return handheld ? (menuOpensOptions ? "MENU" : "SELECT") : "Tab";
+}
 inline std::string sidebarControls(bool handheld, bool demonstration, bool complete) {
     if (demonstration) {
         if (handheld)

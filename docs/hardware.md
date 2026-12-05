@@ -42,3 +42,5 @@ SDL2 provides the display/input abstraction; the app does not require a desktop
 server, GPU-specific APIs, audio device, Python, or network access at runtime.
 Whether SDL's KMSDRM, Wayland, X11, or another backend is usable depends on the
 firmware's SDL build and launcher environment. Rendering falls back to software.
+
+For the Anbernic port, see the [RG35XX 2024 stock firmware guide](rg35xx.md).

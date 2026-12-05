@@ -9,7 +9,7 @@ implementation. C++ owns runtime behavior, and Python is host tooling only.
 | Path | Responsibility |
 | --- | --- |
 | `src/main.cpp`, `src/options.hpp` | CLI/profile selection and startup |
-| `src/runtime_directory.hpp` | PID/executable-validated ownership of Leaf staging files, cleaned after app teardown |
+| `src/runtime_directory.hpp` | PID/executable-validated ownership of handheld staging files, cleaned after app teardown |
 | `src/game.hpp`, `src/game.cpp` | SDL-free model, read-only `state()`, explicit redraw/navigation update result |
 | `src/controller.hpp`, `src/controller.cpp` | SDL-free visit/navigation/history coordinator, including durable Puzzle Streak lifecycle and deadlines, with borrowed SQLite stores for fast tests |
 | `src/more.hpp`, `src/more.cpp` | SDL-free More/menu/calendar navigation, read-only state, shared typed rows and explicit adapter effects |
@@ -29,7 +29,7 @@ implementation. C++ owns runtime behavior, and Python is host tooling only.
 | `src/engine_coordinator.hpp` | SDL-free request identity, stale-result rejection, invalidation and retained explanation policy |
 | `src/engine_feedback.hpp`, `src/engine_feedback.cpp` | Shared-decision numerical feedback, legal mate-PV validation and player-perspective scores |
 | `src/graphics.cpp`, `src/graphics.hpp` | SVG rasterization, native-resolution Noto UI text and size-specific glyph caches, success-badge drawing |
-| `src/svg_pixels.hpp`, `tools/render_assets.cpp` | Shared SVG rasterization and host-only Leaf RGBA asset generation |
+| `src/svg_pixels.hpp`, `tools/render_assets.cpp` | Shared SVG rasterization and host-only handheld RGBA asset generation |
 | `src/window.cpp`, `src/window.hpp` | Drawable-pixel sizing, Retina conversion, bounded event-driven 4:3 negotiation |
 | `src/window_macos.mm` | Native Cocoa content-aspect constraint; macOS only |
 | `src/replay.hpp`, `src/replay.cpp` | Script parsing, SDL event injection, assertions, BMP capture |
@@ -43,11 +43,11 @@ implementation. C++ owns runtime behavior, and Python is host tooling only.
 | `tests/test_import.py`, `tests/test_package_leaf.py` | Offline import and Leaf package regression tests |
 | `tests/test_database.cpp`, `tests/test_database.py` | SQLite schema/read-only/filters and synthetic 100K mostly-seen query tests |
 | `tests/replays/` | Small editable replay examples |
-| `tools/` | Pinned dependency retrieval, streaming puzzle importer, Leaf ZIP assembly |
+| `tools/` | Pinned dependency retrieval, streaming puzzle importer, handheld ZIP assembly |
 | `tools/puzzle_pipeline.py`, `tests/test_puzzle_pipeline.py` | Conditional Lichess download, popularity filtering, streaming statistics/catalog export, offline regressions |
 | `tools/test_pipeline_sampling.py` | Explicit opt-in large stratified-export checks against a local Lichess archive |
 | `tools/evaluate_explanations.cpp` | Host-only Stockfish corpus audit using the production explanation classifier |
-| `packaging/` | Generic handheld launcher and Leaf-specific manifest/launcher |
+| `packaging/` | Generic handheld launcher and separate Leaf and RG35XX stock packaging |
 | `assets/`, `vendor/`, `sources.lock.json` | Bundled artwork, dependency sources/licenses, upstream pins and hashes |
 | `data/starter.tsv`, `data/sample.tsv` | 10,000-puzzle desktop starter catalog and ten-puzzle test fixture (CC0) |
 

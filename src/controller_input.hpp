@@ -3,7 +3,7 @@
 #include <SDL_gamecontroller.h>
 
 namespace pocket {
-inline Action buttonAction(Uint8 button) {
+inline Action buttonAction(Uint8 button, bool menuOpensOptions = false) {
     switch (button) {
     case SDL_CONTROLLER_BUTTON_DPAD_UP:
         return Action::Up;
@@ -21,7 +21,7 @@ inline Action buttonAction(Uint8 button) {
         return Action::ShowSolution;
     case SDL_CONTROLLER_BUTTON_BACK:
     case SDL_CONTROLLER_BUTTON_START:
-        return Action::More;
+        return menuOpensOptions ? Action::Quit : Action::More;
     case SDL_CONTROLLER_BUTTON_X:
         return Action::CycleDifficulty;
     case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
@@ -29,7 +29,7 @@ inline Action buttonAction(Uint8 button) {
     case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
         return Action::Retry;
     case SDL_CONTROLLER_BUTTON_GUIDE:
-        return Action::Quit;
+        return menuOpensOptions ? Action::More : Action::Quit;
     default:
         return Action::None;
     }

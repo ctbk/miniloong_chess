@@ -13,13 +13,30 @@ int main() {
                             SDL_WINDOWEVENT_MOVED, SDL_WINDOWEVENT_MINIMIZED})
         if (pocket::windowNeedsRedraw(event)) throw std::runtime_error("Unrelated window event should not redraw");
     using pocket::Action;
-    if (pocket::buttonAction(SDL_CONTROLLER_BUTTON_GUIDE) != Action::Quit)
-        throw std::runtime_error("Only M/Guide/Menu exits on controllers");
+    if (pocket::buttonAction(SDL_CONTROLLER_BUTTON_GUIDE) != Action::Quit ||
+        pocket::buttonAction(SDL_CONTROLLER_BUTTON_GUIDE, true) != Action::More)
+        throw std::runtime_error("Menu must quit by default and toggle Options in the alternate layout");
     for (const auto button : {SDL_CONTROLLER_BUTTON_START, SDL_CONTROLLER_BUTTON_BACK})
-        if (pocket::buttonAction(button) != Action::More)
-            throw std::runtime_error("Start and Select must share the Options action");
+        if (pocket::buttonAction(button) != Action::More || pocket::buttonAction(button, true) != Action::Quit)
+            throw std::runtime_error("Start and Select must share the action opposite Menu");
     pocket::KeyboardInput keyboard;
     SDL_KeyboardEvent key{};
+    key.type = SDL_KEYDOWN;
+    key.keysym.sym = SDLK_MENU;
+    key.keysym.scancode = SDL_SCANCODE_MENU;
+    pocket::KeyboardInput handheld(true);
+    pocket::KeyboardInput menuOpensOptions(true, true);
+    if (handheld.update(key).action != Action::Quit || keyboard.update(key).action != Action::None ||
+        menuOpensOptions.update(key).action != Action::More)
+        throw std::runtime_error("Menu key must follow the handheld controller layout");
+    key.repeat = 1;
+    if (handheld.update(key).action != Action::None)
+        throw std::runtime_error("Repeated Menu press must not quit");
+    key.repeat = 0;
+    key.keysym.mod = KMOD_CTRL;
+    if (handheld.update(key).action != Action::None)
+        throw std::runtime_error("Modified Menu press must not quit");
+    key = {};
     key.type = SDL_KEYDOWN;
     // Cover every keyboard binding, not just assistance. OS shortcuts must not
     // skip/restart puzzles, change preferences, open More, select or quit either.
@@ -111,5 +128,22 @@ int main() {
     if (keyboard.update(key).screenshot) throw std::runtime_error("F12 release captured");
     key.type = SDL_KEYDOWN;
     if (!keyboard.update(key).screenshot) throw std::runtime_error("Fresh F12 after release did not capture");
+    for (auto symbol : {SDLK_VOLUMEDOWN, SDLK_VOLUMEUP}) {
+        key = {};
+        key.type = SDL_KEYDOWN;
+        key.keysym.sym = symbol;
+        const auto volume = handheld.update(key);
+        if (volume.action != Action::None || volume.volumeStep != (symbol == SDLK_VOLUMEUP ? 1 : -1))
+            throw std::runtime_error("Volume key must step without a gameplay action");
+        key.repeat = 1;
+        if (handheld.update(key).volumeStep) throw std::runtime_error("Repeated volume key changed volume");
+        key.repeat = 0;
+        key.type = SDL_KEYUP;
+        if (handheld.update(key).volumeStep) throw std::runtime_error("Volume key release changed volume");
+        key.type = SDL_KEYDOWN;
+        handheld.focus(false);
+        if (handheld.update(key).volumeStep) throw std::runtime_error("Background volume key changed volume");
+        handheld.focus(true);
+    }
     std::cout << "Window/keyboard event policy tests passed (no SDL initialization)\n";
 }

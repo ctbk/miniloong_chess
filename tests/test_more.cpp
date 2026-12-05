@@ -145,6 +145,7 @@ int main() {
                   "Confirm opens selected attempt details without storage or gameplay effects");
             check(more.activityTab() == Screen::History && more.inActivity(), "Detail retains History tab context");
             check(more.activityNavigationHints(true) == "B: back  SELECT: puzzle  L/R: tabs  Up/Down: previous/next" &&
+                  more.activityNavigationHints(true, true) == "B: back  MENU: puzzle  L/R: tabs  Up/Down: previous/next" &&
                   more.activityNavigationHints(false) == "Backspace: back  Tab: puzzle  PgUp/PgDn: tabs  Up/Down: previous/next",
                   "Detail footer advertises only its supported profile-specific controls");
             for (const auto action : {Action::Left, Action::Right, Action::Confirm,
@@ -218,7 +219,9 @@ int main() {
                   "Calendar footer appends day navigation and shading after shared desktop controls");
             more.update(Action::CycleActivity);
             check(more.activityNavigationHints(true) ==
-                  "B: back  SELECT: puzzle  L/R: tabs  D-pad: select day  X: Solved only",
+                  "B: back  SELECT: puzzle  L/R: tabs  D-pad: select day  X: Solved only" &&
+                  more.activityNavigationHints(true, true) ==
+                  "B: back  MENU: puzzle  L/R: tabs  D-pad: select day  X: Solved only",
                   "Handheld calendar footer uses device-only controls and the current shading action");
             more.update(Action::NextActivityTab);
             check(more.activityNavigationHints(false) ==

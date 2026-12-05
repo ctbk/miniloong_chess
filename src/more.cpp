@@ -1,4 +1,5 @@
 #include "more.hpp"
+#include "controls.hpp"
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -29,9 +30,10 @@ Screen MoreScreen::activityTab() const {
     return state_.screen == Screen::PuzzleDetail ? Screen::History : state_.screen;
 }
 
-std::string MoreScreen::activityNavigationHints(bool handheld) const {
-    std::string hints =
-        handheld ? "B: back  SELECT: puzzle  L/R: tabs" : "Backspace: back  Tab: puzzle  PgUp/PgDn: tabs";
+std::string MoreScreen::activityNavigationHints(bool handheld, bool menuOpensOptions) const {
+    std::string hints = std::string(handheld ? "B: back  " : "Backspace: back  ") +
+                        optionsControlLabel(handheld, menuOpensOptions) + ": puzzle" +
+                        (handheld ? "  L/R: tabs" : "  PgUp/PgDn: tabs");
     if (state_.screen == Screen::PuzzleDetail)
         return hints + "  Up/Down: previous/next";
     switch (activityTab()) {

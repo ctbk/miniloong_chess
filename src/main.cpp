@@ -31,6 +31,10 @@ pocket::AppOptions parseOptions(int argc, char** argv) {
             options.swapAB = true;
         else if (arg == "--standard-ab")
             options.swapAB = false;
+        else if (arg == "--menu-opens-options")
+            options.menuOpensOptions = true;
+        else if (arg == "--rg35xx-stock-volume")
+            options.stockVolumePath = "/sys/class/power_supply/axp2202-battery/openbor_volume";
         else if (arg == "--attempted") {
             options.filter.attempted = pocket::AttemptFilter::Attempted;
             options.filter.adaptive = false;
@@ -85,6 +89,7 @@ pocket::AppOptions parseOptions(int argc, char** argv) {
             throw std::runtime_error(
                 "Usage: pocket-chess [--fullscreen] [--pack FILE] [--assets DIR]\n"
                 "  [--handheld | --desktop] [--swap-ab | --standard-ab] [--window-size WIDTHxHEIGHT] [--software]\n"
+                "  [--menu-opens-options] [--rg35xx-stock-volume]\n"
                 "  [--progress FILE] [--theme THEME] [--min-rating N] [--max-rating N]\n"
                 "  [--seen | --unseen] [--attempted | --unattempted | --all-puzzles] [--order id | catalog]\n"
                 "  [--validate-db FILE]\n"

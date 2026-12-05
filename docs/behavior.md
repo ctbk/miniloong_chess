@@ -7,9 +7,10 @@ you’re playing, or the [development guide](development.md) if you’re changin
 ## Goal and targets
 
 Pocket Chess is an offline, D-pad-first C++17/SDL2 puzzle app for the Miniloong
-Pocket One running Leaf on stock LoongOS. It is designed to be portable to other
-Linux handhelds; Android is not a target. Native macOS and Linux builds are useful
-for development, but do not emulate the handheld’s firmware or hardware.
+Pocket One running Leaf on stock LoongOS, with a separate
+[RG35XX 2024 stock firmware package](rg35xx.md). It is designed to be portable
+across Linux handhelds; Android is not a target. Native macOS and Linux builds
+are useful for development, but do not emulate handheld firmware or hardware.
 
 ### Sound
 
@@ -26,6 +27,11 @@ for development, but do not emulate the handheld’s firmware or hardware.
   sound option is added. Missing audio devices/assets must remain nonfatal, without
   polling/redraw/retry loops. Runtime must not require networking,
   Python, a mouse, or a touchscreen. Every application build bundles Stockfish 11.
+- The RG35XX stock launcher opts into the shared firmware speaker volume
+  (0–10). Read it at startup, mute at zero, and apply software gain to the
+  game's sounds. Each SDL volume key press changes the shared level by one;
+  ignore the duplicate joystick events. Do not write ALSA controls or change
+  volume handling for Leaf or desktop builds. Missing stock settings are nonfatal.
 
 ### Engine feedback and play-on
 
@@ -71,9 +77,9 @@ for development, but do not emulate the handheld’s firmware or hardware.
 ## Build and verification
 
 See [testing](testing.md) for native and packaged ARM checks and
-[Leaf packaging](leaf.md) for the release procedure.
+[Leaf](leaf.md) and [RG35XX stock](rg35xx.md#build-and-package) for packaging.
 
-The Leaf launcher must exec the staged app so Leaf signals its real PID. Transfer
+Handheld launchers exec the staged app so its real PID receives signals. Transfer
 cleanup to an app-lifetime owner validated against that PID and executable; remove
 only known staging files, never recursively delete an environment-provided path.
 SIGKILL may leave RAM-only staging files until reboot.
@@ -83,6 +89,8 @@ SIGKILL may leave RAM-only staging files until reboot.
 ### Display and sidebar
 
 - Logical layout: 960×720, full-height 720×720 board, 240-pixel right sidebar.
+  The 640×480 drawable uses direct 60×60 piece rasters instead of shrinking the
+  default 90×90 textures. Keep board geometry and input coordinates unchanged.
 - Desktop startup: 960×720 **drawable pixels**, excluding chrome. Account for
   Retina scaling, and preserve 4:3 proportions when resizing the desktop window.
 - Controls and feedback stay in the sidebar. Promotion previews the chosen piece
@@ -118,9 +126,11 @@ SIGKILL may leave RAM-only staging files until reboot.
 - Desktop profile hides handheld control hints too, including demonstrations,
    solved feedback, promotion, and difficulty. Both input paths remain usable.
    Sidebar navigation/control hints use the same muted color as Options helper text.
-   Never advertise app-exit controls in navigation hints. Start and Select both open
-   Options/return to the board; advertise only SELECT. Only handheld M (Guide/Menu)
-   exits; desktop Escape and normal window-close events remain supported.
+   Never advertise app-exit controls in navigation hints. By default Start and
+   Select both toggle Options (advertise only SELECT) and Menu exits on handheld.
+   On RG35XX stock, the launcher selects `--menu-opens-options`: Menu (SDL Guide
+   or Menu key) toggles Options and Start/Select quit. Advertise MENU there.
+   Desktop Escape and normal window-close events remain supported.
 
 ### Input and animation
 
@@ -199,7 +209,8 @@ SIGKILL may leave RAM-only staging files until reboot.
   Missing-catalog themes show Unavailable. The detail right column stacks a
   259×259 board followed by the QR code (7× integer module scaling for normal Lichess IDs).
   Show the initial solver position after setup, oriented toward the solver, using
-  separate 32px Staunty rasters. Highlight the setup move's source and destination
+  separate Staunty rasters (21px at a 640×480 drawable, otherwise 32px).
+  Highlight the setup move's source and destination
   beneath the pieces with the main board's same green last-move overlay.
   Show the main board's red check halo beneath a checked king, above the markers,
   derived from the preview position for either solver color.
@@ -209,6 +220,8 @@ SIGKILL may leave RAM-only staging files until reboot.
   board's square colors for the preview. QR rendering uses black modules on
   the board's light-square color (#dee3e6), including a four-module quiet zone; cache generation by URL, with no idle repaint loop.
   Query once on History entry, never per frame, scroll or detail entry/return.
+  Render the By Theme spiderweb cache at the drawable size when downscaled;
+  rebuild only when the graph data or raster size changes.
   Activity panes start with the tab bar, without a redundant Activity heading,
   leaving the reclaimed header space for content.
   L/R shoulders and desktop Page Up/Page Down switch tabs with wraparound;
@@ -224,7 +237,8 @@ SIGKILL may leave RAM-only staging files until reboot.
   including snapshots before the visible range; show `--` if none exists.
   Append the broadest standing record to Best streak when applicable, e.g.
   `Best streak: 24 (all-time best)`; otherwise omit the parenthetical.
-  Keep record-day markers, but do not show the records-summary header.
+  Draw selected-day and record outlines with four filled edges at least one
+  drawable pixel thick. Keep record-day markers but omit the records-summary header.
   Review periods include only the shortest nonempty period and longer periods that
   add distinct failed puzzles; skip Review practice mode entirely if none exist.
   Refresh cached counts on startup/Options entry and explicit selector changes,

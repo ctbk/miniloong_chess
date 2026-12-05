@@ -23,10 +23,18 @@ void StaticLayer::reset() {
 
 bool StaticLayer::draw(SDL_Renderer* renderer, const SDL_Rect& bounds,
                        const std::function<void(SDL_Renderer*)>& paint) {
+    return draw(renderer, bounds, bounds, paint);
+}
+
+bool StaticLayer::draw(SDL_Renderer* renderer, const SDL_Rect& bounds, const SDL_Rect& rasterBounds,
+                       const std::function<void(SDL_Renderer*)>& paint) {
+    if (attempted_ && !SDL_RectEquals(&rasterBounds_, &rasterBounds))
+        reset();
     if (!attempted_) {
         attempted_ = true;
-        std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> canvas(
-            SDL_CreateRGBSurfaceWithFormat(0, bounds.x + bounds.w, bounds.y + bounds.h, 32, SDL_PIXELFORMAT_RGBA32),
+        rasterBounds_ = rasterBounds;
+        std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> canvas(SDL_CreateRGBSurfaceWithFormat(
+            0, rasterBounds.x + rasterBounds.w, rasterBounds.y + rasterBounds.h, 32, SDL_PIXELFORMAT_RGBA32),
             SDL_FreeSurface);
         if (!canvas)
             return false;
@@ -38,10 +46,10 @@ bool StaticLayer::draw(SDL_Renderer* renderer, const SDL_Rect& bounds,
         SDL_RenderClear(software.get());
         paint(software.get());
         SDL_RenderPresent(software.get());
-        auto* pixels = static_cast<unsigned char*>(canvas->pixels) + bounds.y * canvas->pitch + bounds.x * 4;
-        std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> crop(
-            SDL_CreateRGBSurfaceWithFormatFrom(pixels, bounds.w, bounds.h, 32, canvas->pitch, SDL_PIXELFORMAT_RGBA32),
-            SDL_FreeSurface);
+        auto* pixels =
+            static_cast<unsigned char*>(canvas->pixels) + rasterBounds.y * canvas->pitch + rasterBounds.x * 4;
+        std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> crop(SDL_CreateRGBSurfaceWithFormatFrom(
+            pixels, rasterBounds.w, rasterBounds.h, 32, canvas->pitch, SDL_PIXELFORMAT_RGBA32), SDL_FreeSurface);
         if (!crop)
             return false;
         texture_ = SDL_CreateTextureFromSurface(renderer, crop.get());
@@ -413,6 +421,23 @@ void drawPlayerRating(SDL_Renderer* renderer, UiFont& font, int x, int y, const 
         color = ratingGainGreen;
     const int deltaX = x + font.width(base);
     font.draw(renderer, deltaX, y, delta, color);
+}
+
+void drawScaledOutline(SDL_Renderer* renderer, const SDL_Rect& bounds, SDL_Color color) {
+    float sx, sy;
+    SDL_RenderGetScale(renderer, &sx, &sy);
+    if (sx <= 0 || sy <= 0 || bounds.w < 2 || bounds.h < 2)
+        return;
+    const int vertical = int(std::min(std::ceil(1.0f / sx), float(bounds.w / 2)));
+    const int horizontal = int(std::min(std::ceil(1.0f / sy), float(bounds.h / 2)));
+    const SDL_Rect edges[] = {
+        {bounds.x, bounds.y, bounds.w, horizontal},
+        {bounds.x, bounds.y + bounds.h - horizontal, bounds.w, horizontal},
+        {bounds.x, bounds.y, vertical, bounds.h},
+        {bounds.x + bounds.w - vertical, bounds.y, vertical, bounds.h},
+    };
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    SDL_RenderFillRects(renderer, edges, SDL_arraysize(edges));
 }
 
 void drawEmptyBoard(SDL_Renderer* renderer, const SDL_Rect& bounds) {

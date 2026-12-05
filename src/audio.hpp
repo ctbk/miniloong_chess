@@ -11,19 +11,21 @@ namespace pocket {
 // rendering deadlines: SDL drains a bounded queue on its audio thread.
 class Audio {
   public:
-    explicit Audio(std::string assets, std::string fallbackAssets = {})
-        : assets_(std::move(assets)), fallbackAssets_(std::move(fallbackAssets)) {}
+    explicit Audio(std::string assets, std::string fallbackAssets = {}, std::string stockVolumePath = {});
     ~Audio();
     Audio(const Audio&) = delete;
     Audio& operator=(const Audio&) = delete;
     bool play(SoundEffect effect);
+    void stepStockVolume(int step);
 
   private:
     bool initialize();
     bool load(const char* name, std::vector<Uint8>& clip, const SDL_AudioSpec& output);
-    std::string assets_, fallbackAssets_;
+    std::string assets_, fallbackAssets_, stockVolumePath_;
+    int stockVolume_ = -1;
     SDL_AudioDeviceID device_ = 0;
     std::array<std::vector<Uint8>, 3> clips_;
+    std::vector<Uint8> scaledClip_;
     bool tried_ = false, initialized_ = false;
 };
 } // namespace pocket

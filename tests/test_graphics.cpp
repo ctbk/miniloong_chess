@@ -59,15 +59,69 @@ int main(int argc, char** argv) {
                   "Diagonal profile stroke has fractional edge coverage");
             layer.reset();
             check(layer.draw(renderer, bounds, paint) && paints == 2, "Invalidating performance cache rebuilds once");
+            int compactPaints = 0;
+            const SDL_Rect compactBounds{9, 9, 67, 67};
+            const auto compactPaint = [&](SDL_Renderer* target) {
+                ++compactPaints;
+                int width = 0, height = 0;
+                SDL_GetRendererOutputSize(target, &width, &height);
+                check(width == 76 && height == 76, "Cache canvas is allocated at the scaled pixel size");
+                drawGraphStroke(target, compactBounds, {{{16, 20}, {36, 40}}}, ratingGraphColor, 0.6f);
+            };
+            SDL_RenderSetScale(renderer, 2.0f / 3.0f, 2.0f / 3.0f);
+            check(layer.draw(renderer, bounds, compactBounds, compactPaint) && compactPaints == 1,
+                  "Resizing repaints the cached layer at drawable size");
+            check(layer.draw(renderer, bounds, compactBounds, compactPaint) && compactPaints == 1,
+                  "Compact graph redraw reuses the cached pixels");
+            SDL_RenderSetScale(renderer, 1, 1);
+            check(layer.draw(renderer, bounds, paint) && paints == 3, "Returning to full size repaints once");
         }
-        for (const char color : std::string("wb")) for (const char piece : std::string("PNBRQK")) {
-            const std::string path = std::string("assets/staunty/")+color+piece+".svg";
-            auto* texture = loadPiece(renderer, path, 32);
-            int width = 0, height = 0;
-            check(SDL_QueryTexture(texture, nullptr, nullptr, &width, &height) == 0 && width == 32 && height == 32,
-                  "Detail pieces are separately rasterized at 32px rather than resized main-board textures");
-            SDL_DestroyTexture(texture);
+        for (const float scale : {1.0f, 2.0f / 3.0f}) {
+            SDL_RenderSetScale(renderer, scale, scale);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderClear(renderer);
+            drawScaledOutline(renderer, {11, 14, 27, 27}, normalTextColor);
+            std::vector<unsigned char> pixels(128 * 128 * 4);
+            check(SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_RGBA32, pixels.data(), 128 * 4) == 0,
+                  "Read calendar outline");
+            const auto ink = [&](int x, int y) { return pixels[(y * 128 + x) * 4] == normalTextColor.r; };
+            int left = 128, right = -1, top = 128, bottom = -1;
+            for (int y = 0; y < 128; ++y) for (int x = 0; x < 128; ++x) {
+                if (!ink(x, y)) continue;
+                left = std::min(left, x); right = std::max(right, x);
+                top = std::min(top, y); bottom = std::max(bottom, y);
+            }
+            const int expected = int(std::lround(27 * scale));
+            check(std::abs(right - left + 1 - expected) <= 1 && std::abs(bottom - top + 1 - expected) <= 1,
+                  "Calendar outline occupies the whole cell");
+            for (int y = top + 1; y < bottom; ++y)
+                check(ink(left, y) && ink(right, y), "Calendar outline keeps both vertical sides");
+            for (int x = left + 1; x < right; ++x)
+                check(ink(x, top) && ink(x, bottom), "Calendar outline keeps both horizontal sides");
+            check(!ink((left + right) / 2, (top + bottom) / 2), "Calendar outline leaves the center clear");
         }
+        SDL_RenderSetScale(renderer, 1, 1);
+        for (const int drawableWidth : {640, 960}) {
+            const bool compact = drawableWidth == 640;
+            const int drawableHeight = compact ? 480 : 720;
+            const int mainSize = pocket::pieceRasterSize(pocket::boardSquareSize, drawableWidth, drawableHeight);
+            const int detailSize = pocket::pieceRasterSize(pocket::puzzlePreviewPieceSize, drawableWidth, drawableHeight);
+            check(mainSize == (compact ? 60 : 90) && detailSize == (compact ? 21 : 32),
+                  "Each board uses its own raster size for the drawable");
+            for (const char color : std::string("wb")) for (const char piece : std::string("PNBRQK")) {
+                const std::string path = std::string("assets/staunty/") + color + piece + ".svg";
+                for (const int size : {mainSize, detailSize}) {
+                    auto* texture = loadPiece(renderer, path, size);
+                    int width = 0, height = 0;
+                    check(SDL_QueryTexture(texture, nullptr, nullptr, &width, &height) == 0 &&
+                              width == size && height == size,
+                          "Piece texture has the requested raster dimensions");
+                    SDL_DestroyTexture(texture);
+                }
+            }
+        }
+        check(pocket::pieceRasterSize(pocket::boardSquareSize, 640, 720) == 90,
+              "Drawable width alone does not select compact rasters");
         for (const int previewSize : {296, 259}) {
             auto* preview = SDL_CreateRGBSurfaceWithFormat(0, previewSize, previewSize, 32, SDL_PIXELFORMAT_RGBA32);
             check(preview, "Preview surface");

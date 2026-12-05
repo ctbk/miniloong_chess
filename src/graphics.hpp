@@ -59,6 +59,7 @@ void drawPlayerRating(SDL_Renderer* renderer, UiFont& font, int x, int y, const 
 void drawCheckmark(SDL_Renderer* renderer, SDL_Texture* badge, const SDL_Rect& square);
 // Integer-sized modules and a four-module white quiet zone, centered in bounds.
 void drawEmptyBoard(SDL_Renderer* renderer, const SDL_Rect& bounds);
+void drawScaledOutline(SDL_Renderer* renderer, const SDL_Rect& bounds, SDL_Color color);
 void drawQrCode(SDL_Renderer* renderer, const qrcodegen::QrCode& code, const SDL_Rect& bounds);
 // Column tops are inclusive; bottom+1 marks an empty/gap column.
 void drawRatingTrendFill(SDL_Renderer* renderer, int left, int top, int bottom, const std::vector<int>& columnTops);
@@ -72,7 +73,7 @@ void drawRatingTrendStroke(SDL_Renderer* renderer, const SDL_Rect& bounds, const
 // Radial rating-tinted fill clipped to the performance polygon (not closed).
 void drawPerformanceFill(SDL_Renderer* renderer, SDL_Point center, int radius, const std::vector<SDL_Point>& polygon);
 
-// Paint a fixed logical-pixel layer once, then composite its cached texture.
+// Paint once per raster size, then composite the cached texture.
 // A software canvas avoids requiring render-target support on handheld drivers.
 class StaticLayer {
   public:
@@ -82,8 +83,11 @@ class StaticLayer {
     ~StaticLayer() { reset(); }
     void reset();
     bool draw(SDL_Renderer* renderer, const SDL_Rect& bounds, const std::function<void(SDL_Renderer*)>& paint);
+    bool draw(SDL_Renderer* renderer, const SDL_Rect& bounds, const SDL_Rect& rasterBounds,
+              const std::function<void(SDL_Renderer*)>& paint);
 
   private:
     SDL_Texture* texture_ = nullptr;
+    SDL_Rect rasterBounds_{};
     bool attempted_ = false;
 };

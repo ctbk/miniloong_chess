@@ -13,6 +13,12 @@ Offline, D-pad-first chess puzzles for the **Miniloong Pocket One**.
 Tested on the Miniloong Pocket One with Leaf 0.7.0. See the
 [handheld guide](docs/hardware-test.md) to update, uninstall, or troubleshoot.
 
+## Anbernic RG35XX 2024
+
+See the [RG35XX stock firmware guide](docs/rg35xx.md) to build and install a
+separate ZIP for the H700 RG35XX 2024 (tested on stock V1.2.4). On that build,
+**Menu** opens Options and **Select** or **Start** quits.
+
 ## Screenshots
 
 <p>

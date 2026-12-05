@@ -8,12 +8,15 @@ struct KeyboardUpdate {
     Action action = Action::None;
     bool clearDirections = false;
     bool screenshot = false;
+    int volumeStep = 0;
 };
 
 // SDL event policy only: no SDL initialization or global keyboard-state reads.
 // OS shortcuts must not trigger application actions.
 class KeyboardInput {
   public:
+    explicit KeyboardInput(bool handheld = false, bool menuOpensOptions = false)
+        : menuKeyAction_(handheld ? (menuOpensOptions ? Action::More : Action::Quit) : Action::None) {}
     void focus(bool focused) {
         focused_ = focused;
         blocked_.fill(false);
@@ -45,13 +48,15 @@ class KeyboardInput {
             return {};
         if (key == SDLK_F12)
             return {Action::None, false, true};
+        if (key == SDLK_VOLUMEUP || key == SDLK_VOLUMEDOWN)
+            return {Action::None, false, false, key == SDLK_VOLUMEUP ? 1 : -1};
         // Key-up still releases an already held direction if a modifier was
         // pressed meanwhile. Non-direction releases never dispatch actions.
         return {binding(key)};
     }
 
   private:
-    static Action binding(SDL_Keycode key) {
+    Action binding(SDL_Keycode key) const {
         switch (key) {
         case SDLK_UP:
             return Action::Up;
@@ -85,10 +90,13 @@ class KeyboardInput {
             return Action::CycleActivity;
         case SDLK_ESCAPE:
             return Action::Quit;
+        case SDLK_MENU:
+            return menuKeyAction_;
         default:
             return Action::None;
         }
     }
+    Action menuKeyAction_;
     bool focused_ = true;
     std::array<bool, SDL_NUM_SCANCODES> blocked_{};
 };

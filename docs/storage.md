@@ -205,8 +205,11 @@ The app creates the parent directory if needed. Progress stays on persistent
 storage even though the [launcher](leaf.md#how-the-launcher-works) stages the
 executables under `/tmp`.
 
-Without the Leaf launcher, the app tries `USERDATA_PATH`, `SHARED_USERDATA_PATH`,
-then `$XDG_DATA_HOME/pocket-chess`; finally macOS uses
+The [RG35XX stock launcher](rg35xx.md#install-or-update) keeps history at
+`PocketChess-Test/progress.sqlite3` at the card root, separate from `Roms/APPS/`.
+
+When a launcher does not specify a path, the app tries `USERDATA_PATH`,
+`SHARED_USERDATA_PATH`, then `$XDG_DATA_HOME/pocket-chess`; finally macOS uses
 `$HOME/Library/Application Support/PocketChess` and Linux uses
 `$HOME/.local/share/pocket-chess`. Replays, smoke tests, and validation default to
 in-memory history unless `--progress` explicitly requests a file. Ordinary play

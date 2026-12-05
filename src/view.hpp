@@ -58,6 +58,7 @@ class View {
     }
     int textWidth(const std::string& value, int scale = 2) const { return uiFont.width(value, scale); }
     SDL_Renderer* createRenderer(bool software);
+    void preparePieceTextures();
     void destroyResources();
     void drawSidebar(const Game& game, const PuzzlePresentation& presentation);
     void drawSolutionConfirmation(SolutionDialog choice, bool attemptPending);
@@ -81,6 +82,8 @@ class View {
     SDL_Renderer* renderer_ = nullptr;
     std::array<SDL_Texture*, 12> pieces{};
     std::array<SDL_Texture*, 12> detailPieces{};
+    std::string pieceAssets;
+    int mainPieceRasterSize = 0;
     SDL_Texture* successBadge = nullptr;
     std::array<SDL_Texture*, 2> outcomeBadges{}; // Success, failure.
     std::array<SDL_Texture*, 2> outcomeBadgesGray{};
@@ -89,7 +92,7 @@ class View {
     SDL_Texture* promotionBadge = nullptr;
     SDL_Texture* streakFire = nullptr;
     SDL_Texture* streakFireGray = nullptr;
-    bool fixedAspect, handheld;
+    bool fixedAspect, handheld, menuOpensOptions;
     bool portableAspect = false;
     AspectCorrection aspect;
     std::string cachedPuzzleUrl;

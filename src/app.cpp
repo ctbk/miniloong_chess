@@ -12,7 +12,9 @@ double milliseconds(Uint64 start, Uint64 end) {
 }
 } // namespace
 
-App::App(const AppOptions& config) : options(config), puzzle(options.pack, options.progressPath, options.filter) {
+App::App(const AppOptions& config)
+    : options(config), puzzle(options.pack, options.progressPath, options.filter),
+      keyboard(options.handheld, options.menuOpensOptions) {
     syncMenuPreferences();
     more.refreshSelection(puzzle.selection());
     more.refreshSounds(puzzle.soundSettings());
@@ -27,7 +29,8 @@ App::App(const AppOptions& config) : options(config), puzzle(options.pack, optio
         throw std::runtime_error(SDL_GetError());
     const std::string basePath(base);
     SDL_free(base);
-    audio = std::make_unique<Audio>((std::filesystem::path(basePath) / options.assets).string(), options.assets);
+    audio = std::make_unique<Audio>((std::filesystem::path(basePath) / options.assets).string(), options.assets,
+                                    options.stockVolumePath);
     // Fall back to the working directory for uninstalled builds.
     if (SDL_GameControllerAddMappingsFromFile((basePath + "gamecontrollerdb.txt").c_str()) < 0)
         SDL_GameControllerAddMappingsFromFile("gamecontrollerdb.txt");
@@ -219,6 +222,8 @@ void App::processEvent(const SDL_Event& event) {
     int64_t source = -1;
     if (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) {
         const auto input = keyboard.update(event.key);
+        if (input.volumeStep)
+            audio->stepStockVolume(input.volumeStep);
         if (input.screenshot) {
             screenshotPending = true;
             dirty = true;
@@ -237,7 +242,7 @@ void App::processEvent(const SDL_Event& event) {
             else if (button == SDL_CONTROLLER_BUTTON_B)
                 button = SDL_CONTROLLER_BUTTON_A;
         }
-        action = buttonAction(button);
+        action = buttonAction(button, options.menuOpensOptions);
         source = event.cbutton.which;
         if (button == SDL_CONTROLLER_BUTTON_X && more.state().screen == Screen::Calendar)
             action = Action::CycleActivity;

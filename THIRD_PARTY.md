@@ -34,12 +34,13 @@ rasterize an ASCII glyph atlas at the drawable resolution; no system fonts or
 SDL_ttf dependency are required. The sidebar, Options screens, subscreens and
 confirmation dialogs all use this font, with separate cached body, row and title sizes.
 
-The original SVGs are bundled unchanged. Leaf packaging also includes RGBA
+The original SVGs are bundled unchanged. Leaf and RG35XX packaging also include RGBA
 rasterizations generated with NanoSVG for direct texture loading; desktop runs
 without these generated assets rasterize the originals at runtime. Rasterized
 Staunty artwork retains the same CC BY-NC-SA 4.0 attribution and license.
-Puzzle detail uses separate 32×32 runtime rasterizations of these same unchanged
-Staunty SVGs, rather than shrinking the main board's textures.
+The 640×480 drawable uses 60×60 rasters on the main board and separate 21×21
+rasters for the History puzzle preview, instead of the default 90×90 and 32×32.
+All sizes use the same unchanged Staunty SVGs.
 The supplied `Move.mp3`, `PuzzleStormGood.mp3` and `PuzzleStormEnd.mp3` sources are pinned to Lila's
 `public/sound/lisp/` files at revision `089ffa1402afbeb5b6370d4e2763e674cab43cae`.
 The bundled sound derivatives are downmixed to mono, resampled to 22,050 Hz and
@@ -59,9 +60,10 @@ Original application code is separately licensed under GPL-3.0-or-later; see
 copyright Twitter, Inc. and other contributors. It is displayed at a smaller size
 after positive streak counts; the CC BY 4.0 license and this attribution accompany packages.
 `packaging/leaf/icon.png` is a centered, scaled rasterization of `assets/staunty/wP.svg`
-by sadsnake1, under the same CC BY-NC-SA 4.0 license. It has no imported artwork
-or added background. Regenerate with the host-only `render-leaf-icon` CMake target
-and `tools/generate_leaf_icon.py`; see `docs/leaf.md`.
+by sadsnake1, under the same CC BY-NC-SA 4.0 license. The RG35XX package reuses
+it as its App Center icon. It has no imported artwork or added background.
+Regenerate with the host-only `render-leaf-icon` CMake target and
+`tools/generate_leaf_icon.py`; see `docs/leaf.md`.
 SQLite is linked from the host system or pinned Leaf SDK, not vendored or bundled
 as a replacement firmware library. Generated catalog files contain the same CC0
 Lichess data; the database format does not change the artwork or application licenses.

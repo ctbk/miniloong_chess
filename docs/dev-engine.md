@@ -1,7 +1,7 @@
 # Bundled Stockfish explanations and play-on
 
 Every application build includes Stockfish 11 as a subprocess: release, debug,
-desktop, Leaf and sanitizer builds. There is no engine-free build option or
+desktop, Leaf, RG35XX stock and sanitizer builds. There is no engine-free build option or
 standalone analysis keybinding. Missing engine exports fail configuration, and
 missing engine/license/source files fail packaging rather than omitting them.
 SDL-free `POCKET_BUILD_APP=OFF` builds only test/model libraries, not an alternative app.
@@ -75,8 +75,8 @@ clears at final puzzle completion, so no evaluation row needs reserving there.
 
 ## On a wrong move
 
-Open Options with Tab/Select and select **On a wrong move**. Confirm or Left/Right
-cycles these three options:
+Open Options with Tab/Select (Menu on RG35XX stock) and select
+**On a wrong move**. Confirm or Left/Right cycles these three options:
 
 - **Take back** (default): unchanged out-and-back rejection, 220ms per leg; no engine work.
 - **Evaluation + takeback**: the legal wrong move travels outward over 220ms,

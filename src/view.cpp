@@ -10,14 +10,13 @@
 #include <sstream>
 #include <cmath>
 #include <memory>
+#include <utility>
 
 namespace pocket {
 namespace {
 const std::string names = "PNBRQKpnbrqk";
 constexpr SDL_Color moreMuted = mutedTextColor, moreLight{222, 227, 230, 255};
 constexpr int moreFooterTop = logicalScreenHeight - 42;
-constexpr int detailBoardSize = 259;
-constexpr int detailPieceSize = detailBoardSize / boardSquaresPerSide;
 constexpr int themeGridWidth = 864, themeColumnGap = 12, themeTextInset = 20;
 constexpr SDL_Color errorRed{220, 50, 47, 150};
 SDL_Rect modalButton(const SDL_Rect& panel, int margin, int width, int height, int index, int count) {
@@ -37,7 +36,8 @@ SDL_Renderer* View::createRenderer(bool software) {
     return result;
 }
 View::View(const AppOptions& options)
-    : fixedAspect(!options.handheld && !options.fullscreen), handheld(options.handheld) {
+    : pieceAssets(options.assets + "/staunty/"), fixedAspect(!options.handheld && !options.fullscreen),
+      handheld(options.handheld), menuOpensOptions(options.menuOpensOptions) {
     int width = options.width, height = options.height;
     if (fixedAspect) {
         const auto size = proportionalSize(width, height);
@@ -66,13 +66,7 @@ View::View(const AppOptions& options)
     SDL_RenderSetLogicalSize(renderer_, logicalScreenWidth, logicalScreenHeight);
     try {
         uiFont.load(options.assets + "/fonts/NotoSans-Condensed.ttf");
-        for (size_t i = 0; i < names.size(); ++i) {
-            std::string file = i < 6 ? "w" : "b";
-            file += char(std::toupper(names[i]));
-            const auto path = options.assets + "/staunty/" + file + ".svg";
-            pieces[i] = loadPiece(renderer_, path, boardSquareSize);
-            detailPieces[i] = loadPiece(renderer_, path, detailPieceSize);
-        }
+        preparePieceTextures();
         successBadge = loadPiece(renderer_, options.assets + "/ui/success.svg");
         SDL_SetTextureScaleMode(successBadge, SDL_ScaleModeLinear);
         outcomeBadges[0] = loadPiece(renderer_, options.assets + "/ui/puzzle-success.svg");
@@ -127,6 +121,28 @@ View::View(const AppOptions& options)
     rendererGuard.release();
     windowGuard.release();
 }
+void View::preparePieceTextures() {
+    int width = 0, height = 0;
+    SDL_GetRendererOutputSize(renderer_, &width, &height);
+    const int mainSize = pieceRasterSize(boardSquareSize, width, height);
+    if (mainSize == mainPieceRasterSize)
+        return;
+
+    const int detailSize = pieceRasterSize(puzzlePreviewPieceSize, width, height);
+    for (size_t i = 0; i < names.size(); ++i) {
+        std::string path = pieceAssets + (i < 6 ? 'w' : 'b');
+        path += char(std::toupper(names[i]));
+        path += ".svg";
+        if (pieces[i])
+            SDL_DestroyTexture(std::exchange(pieces[i], nullptr));
+        if (detailPieces[i])
+            SDL_DestroyTexture(std::exchange(detailPieces[i], nullptr));
+        pieces[i] = loadPiece(renderer_, path, mainSize);
+        detailPieces[i] = loadPiece(renderer_, path, detailSize);
+    }
+    mainPieceRasterSize = mainSize;
+}
+
 void View::windowEvent(const SDL_WindowEvent& event) {
     if (!portableAspect || event.windowID != SDL_GetWindowID(window_))
         return;
@@ -219,7 +235,8 @@ void View::drawSidebar(const Game& model, const PuzzlePresentation& presentation
                           : "Arrows: cursor\nEnter: select/move\nBackspace: cancel\nR: restart puzzle\nN: next puzzle")
             : sidebarControls(handheld, game.solutionVisible, game.session.solved),
         mutedTextColor, 2, compactSidebarLineHeight);
-    uiFont.draw(renderer_, sidebar, 666, handheld ? "SELECT: options" : "Tab: options", mutedTextColor);
+    uiFont.draw(renderer_, sidebar, 666, std::string(optionsControlLabel(handheld, menuOpensOptions)) + ": options",
+                mutedTextColor);
     bool auxiliaryVisible = false;
     if (!game.animations.active()) {
         const auto auxiliary = game.choosing ? "Select the promotion" : presentation.status;
@@ -252,9 +269,10 @@ void View::drawMore(const MoreScreen& model) {
     if (model.inActivity())
         drawActivityTabs(model);
     constexpr int footerLeft = 48, footerTextScale = 2;
-    const std::string navigationHints = model.inActivity() ? model.activityNavigationHints(handheld)
-                                        : handheld         ? "B: back   SELECT: puzzle"
-                                                           : "Backspace: back   Tab: puzzle";
+    const std::string navigationHints = model.inActivity()
+                                            ? model.activityNavigationHints(handheld, menuOpensOptions)
+                                            : std::string(handheld ? "B: back   " : "Backspace: back   ") +
+                                                  optionsControlLabel(handheld, menuOpensOptions) + ": puzzle";
     text(renderer_, footerLeft, moreFooterTop, navigationHints, footerTextScale, moreMuted);
     switch (more.screen) {
     case Screen::More:
@@ -546,7 +564,7 @@ void View::drawPuzzleDetail(const MoreScreen& model) {
         return;
     constexpr int left = 48, contentTop = 154, fieldSpacing = 46;
     constexpr int valueX = 220, themesTop = 460, themesWidth = 480;
-    constexpr int previewSize = detailBoardSize, previewLeft = 594, previewTop = 94;
+    constexpr int previewSize = puzzlePreviewBoardSize, previewLeft = 594, previewTop = 94;
     constexpr int previewGap = 24, urlTextScale = 1, urlLineHeight = 20;
     constexpr SDL_Rect boardBounds{previewLeft, previewTop, previewSize, previewSize};
     constexpr SDL_Rect qrBounds{previewLeft, boardBounds.y + boardBounds.h + previewGap, previewSize, previewSize};
@@ -554,6 +572,7 @@ void View::drawPuzzleDetail(const MoreScreen& model) {
     static_assert(qrBounds.y + qrBounds.h <= moreFooterTop);
     drawEmptyBoard(renderer_, boardBounds);
     if (attempt->startingBoard) {
+        preparePieceTextures();
         const auto& board = *attempt->startingBoard;
         const bool white = board.sideToMove() == chess::Color::WHITE;
         constexpr int last = boardSquaresPerSide - 1;
@@ -583,9 +602,9 @@ void View::drawPuzzleDetail(const MoreScreen& model) {
             const auto index = names.find(static_cast<std::string>(piece));
             if (index == std::string::npos)
                 continue;
-            const SDL_Rect destination{boardBounds.x + x + (width - detailPieceSize) / 2,
-                                       boardBounds.y + y + (height - detailPieceSize) / 2, detailPieceSize,
-                                       detailPieceSize};
+            const SDL_Rect destination{boardBounds.x + x + (width - puzzlePreviewPieceSize) / 2,
+                                       boardBounds.y + y + (height - puzzlePreviewPieceSize) / 2,
+                                       puzzlePreviewPieceSize, puzzlePreviewPieceSize};
             SDL_RenderCopy(renderer_, detailPieces[index], nullptr, &destination);
         }
     }
@@ -744,17 +763,26 @@ void View::drawPerformance(const MoreScreen& model) {
             cachedPerformancePoints = scores;
             cachedPerformanceRings = rings;
         }
-        auto drawGraph = [&](SDL_Renderer* renderer, bool smooth) {
+        auto drawGraph = [&](SDL_Renderer* renderer, const SDL_Rect& bounds, float scale, bool smooth) {
             constexpr SDL_Color gridColor{65, 79, 94, 255};
             constexpr float gridStrokeRadius = 0.5f, profileStrokeRadius = 0.9f;
             constexpr int scoreMarkerSize = 6;
-            auto segment = [](SDL_Point a, SDL_Point b) -> GraphSegment {
-                return {{float(a.x), float(a.y)}, {float(b.x), float(b.y)}};
+            auto segment = [scale](SDL_Point a, SDL_Point b) -> GraphSegment {
+                return {{a.x * scale, a.y * scale}, {b.x * scale, b.y * scale}};
+            };
+            auto rasterPoint = [scale](SDL_Point logical) {
+                return SDL_Point{int(std::lround(logical.x * scale)), int(std::lround(logical.y * scale))};
             };
             SDL_SetRenderDrawColor(renderer, 23, 30, 40, 255);
-            SDL_RenderFillRect(renderer, &graphBounds);
-            if (smooth)
-                drawPerformanceFill(renderer, graphCenter, graphRadius, scores);
+            SDL_RenderFillRect(renderer, &bounds);
+            if (smooth) {
+                std::vector<SDL_Point> rasterScores;
+                rasterScores.reserve(scores.size());
+                for (const auto& score : scores)
+                    rasterScores.push_back(rasterPoint(score));
+                drawPerformanceFill(renderer, rasterPoint(graphCenter), int(std::ceil(graphRadius * scale)),
+                                    rasterScores);
+            }
 
             std::vector<GraphSegment> grid, profile;
             for (int ring = 1; ring <= rings; ++ring) {
@@ -772,7 +800,7 @@ void View::drawPerformance(const MoreScreen& model) {
             }
             auto drawStroke = [&](const std::vector<GraphSegment>& segments, SDL_Color color, float radius) {
                 if (smooth) {
-                    drawGraphStroke(renderer, graphBounds, segments, color, radius);
+                    drawGraphStroke(renderer, bounds, segments, color, std::max(gridStrokeRadius, radius * scale));
                 } else {
                     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
                     for (const auto& [a, b] : segments)
@@ -782,15 +810,23 @@ void View::drawPerformance(const MoreScreen& model) {
             drawStroke(grid, gridColor, gridStrokeRadius);
             drawStroke(profile, ratingGraphColor, profileStrokeRadius);
             SDL_SetRenderDrawColor(renderer, ratingGraphColor.r, ratingGraphColor.g, ratingGraphColor.b, 255);
+            const int markerSize = std::max(1, int(std::lround(scoreMarkerSize * scale)));
             for (const auto& score : scores) {
-                const SDL_Rect marker{score.x - scoreMarkerSize / 2, score.y - scoreMarkerSize / 2,
-                                      scoreMarkerSize, scoreMarkerSize};
+                const auto p = rasterPoint(score);
+                const SDL_Rect marker{p.x - markerSize / 2, p.y - markerSize / 2, markerSize, markerSize};
                 SDL_RenderFillRect(renderer, &marker);
             }
         };
-        // Unchanged redraws copy the entire graph as one texture. Labels stay at drawable resolution.
-        if (!performanceLayer.draw(renderer_, graphBounds, [&](SDL_Renderer* target) { drawGraph(target, true); }))
-            drawGraph(renderer_, false); // No repeated software rasterization if the cache cannot be allocated.
+        float sx, sy;
+        SDL_RenderGetScale(renderer_, &sx, &sy);
+        const float rasterScale = std::min({sx, sy, 1.0f});
+        const auto scaleToPixel = [rasterScale](int logical) { return int(std::lround(logical * rasterScale)); };
+        const SDL_Rect rasterBounds{scaleToPixel(graphBounds.x), scaleToPixel(graphBounds.y),
+                                    scaleToPixel(graphBounds.w), scaleToPixel(graphBounds.h)};
+        if (!performanceLayer.draw(renderer_, graphBounds, rasterBounds, [&](SDL_Renderer* target) {
+                drawGraph(target, rasterBounds, rasterScale, true);
+            }))
+            drawGraph(renderer_, graphBounds, 1.0f, false);
         for (size_t i = 0; i < themes.size(); ++i) {
             const auto end = point(i, double(labelRadius) / graphRadius);
             const auto label = themeLabels(themes[i].theme).front();
@@ -858,9 +894,8 @@ void View::drawCalendar(const MoreScreen& model) {
                     const SDL_Color color =
                         selected ? moreLight
                                  : SDL_Color{activityRecordColor.r, activityRecordColor.g, activityRecordColor.b, 255};
-                    SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, color.a);
-                    SDL_Rect outline{x + week * dx - 2, y + 24 + day * dy - 2, size + 4, size + 4};
-                    SDL_RenderDrawRect(renderer_, &outline);
+                    const SDL_Rect outline{x + week * dx - 2, y + 24 + day * dy - 2, size + 4, size + 4};
+                    drawScaledOutline(renderer_, outline, color);
                 }
             }
         }
@@ -1097,6 +1132,7 @@ void View::drawStreakResult(size_t score, const StreakResultPresentation& result
 }
 
 void View::draw(const Game& model, const PuzzlePresentation& presentation) {
+    preparePieceTextures();
     const auto& game = model.state();
     SDL_SetRenderDrawColor(renderer_, 23, 30, 40, 255);
     SDL_RenderClear(renderer_);

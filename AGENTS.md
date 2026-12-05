@@ -124,3 +124,4 @@ make sanitize                # fast native sanitized tests
 - when adding comments, do not include specific details that are only relevant to this project (unless it's the head of a module, or a list of params/return values)
 - reduce large blocks to 2 lines max
 - drop comments entirely when the code is self-explanatory.
+- commit messages needs to be very concise and terse. Use only the subject preferably. If you need to use the comment body too, stay short and to the point

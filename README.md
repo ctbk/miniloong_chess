@@ -8,7 +8,7 @@ Offline, D-pad-first chess puzzles for the **Miniloong Pocket One**.
 2. Extract the ZIP at the root of the SD card so the app is at
    `Apps/mlp1/PocketChess.pak/`. Transfer the files over Wi-Fi with
    CentralScrutinizer, or power off the handheld and copy them directly to the card.
-3. In Leaf, open **Apps → Pocket Chess**.
+3. Once installed, open **Apps → Pocket Chess**.
 
 Tested on the Miniloong Pocket One with Leaf 0.7.0. See the
 [handheld guide](docs/hardware-test.md) to update, uninstall, or troubleshoot.

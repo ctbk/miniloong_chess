@@ -64,10 +64,11 @@ python3 tools/package_rg35xx.py build/rg35xx-stock \
 ```
 
 The archive supplied with `--source-archive` must contain the exact app sources
-and build instructions. The packager bundles that archive, all engine provenance,
-and hardware-sized piece rasters. It uses `sample.sqlite3` from the build
-directory by default; pass `--catalog PATH` for a larger validated SQLite catalog
-or `--rasterizer PATH` if the host tool is not at `build/native/render-assets`.
+and build instructions. The packager bundles that archive and all engine
+provenance. Runtime artwork is pre-rendered for both supported drawables, with
+no loose SVGs in the package. It uses `sample.sqlite3` from the build directory
+by default; pass `--catalog PATH` for a larger validated SQLite catalog or
+`--rasterizer PATH` if the host tool is not at `build/native/render-assets`.
 
 ## Stock integration
 

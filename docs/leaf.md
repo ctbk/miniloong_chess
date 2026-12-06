@@ -81,13 +81,13 @@ source provenance, and license notices. The engine bundle is required and copied
 automatically from `engines/` beside the executable; `--engine-dir DIR` overrides
 its location, not whether the engine is included.
 New builds also include the app icon described below.
-Packaging rasterizes all twelve pieces at 90×90 and the success, mate, promotion,
-check halo, puzzle-outcome badges and flame icons at 128×128, including the grayscale flame. It uses the same NanoSVG
-code as the desktop fallback, preserving appearance and alpha. The generated
-`*.svg.SIZE[.gray].rgba` files contain tightly packed RGBA8 pixels (no header),
-under 900 KiB total before ZIP compression. Runtime loads these directly into
-SDL textures instead of parsing/rasterizing SVGs. Original SVGs and notices remain
-bundled; native source-tree runs fall back to SVG when no raster exists.
+The Leaf ZIP uses 90×90 pieces for the main board and 32×32 for the History
+preview. It also carries the 60×60 and 21×21 variants for a 640×480 drawable.
+Badges and icons are pre-rendered at 128×128, including the grayscale flame
+and outcome badges. The generated `*.svg.SIZE[.gray].rgba` files contain tightly
+packed RGBA8 pixels (no header); the app loads them directly into SDL textures.
+The package includes license notices but no runtime SVGs. The originals stay
+in the source tree for regeneration and for native development runs.
 Use `--rasterizer FILE` for a different native `render-assets` build. No host
 helper, Python, image decoder, or new dependency is needed on the handheld.
 The packager rejects host binaries and refuses to overwrite existing ZIPs.

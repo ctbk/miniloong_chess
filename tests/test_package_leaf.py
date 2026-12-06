@@ -113,31 +113,27 @@ class LeafPackageTests(unittest.TestCase):
                 center = 128 * 1025 + 1 + 128 * 4
                 self.assertEqual(pixels[center+3], 255)
                 self.assertEqual(manifest["version"], "v" + (packager.ROOT / "VERSION").read_text().strip())
-                self.assertIn(prefix + "assets/staunty/wK.svg", archive.namelist())
+                self.assertFalse(any(name.lower().endswith(".svg") for name in archive.namelist()))
                 for name in ("LICENSE", "LICENSING.md", "THIRD_PARTY.md", "sources.lock.json"):
                     self.assertEqual(archive.read(prefix + name), (packager.ROOT / name).read_bytes())
                 self.assertIn(b"GNU GENERAL PUBLIC LICENSE", archive.read(prefix + "LICENSE"))
                 self.assertIn(b"GPL-3.0-or-later", archive.read(prefix + "LICENSING.md"))
-                self.assertIn(prefix + "assets/ui/success.svg", archive.namelist())
-                self.assertIn(prefix + "assets/ui/fire.svg", archive.namelist())
-                rasters = [name for name in archive.namelist() if name.endswith(".rgba")]
-                self.assertIn(prefix + "assets/ui/mate.svg", archive.namelist())
                 self.assertIn(prefix + "assets/ui/chessground.LICENSE", archive.namelist())
                 self.assertIn(prefix + "assets/ui/chessground-glyph.ts", archive.namelist())
-                self.assertIn(prefix + "assets/ui/check.svg", archive.namelist())
-                self.assertIn(prefix + "assets/ui/check.svg.128.rgba", rasters)
-                for name in ("puzzle-success", "puzzle-failure"):
-                    self.assertIn(prefix + f"assets/ui/{name}.svg", archive.namelist())
-                    self.assertIn(prefix + f"assets/ui/{name}.svg.128.rgba", rasters)
-                self.assertEqual(len(rasters), 20)
-                for name in rasters:
-                    size = 90 if "/staunty/" in name else 128
-                    self.assertEqual(len(archive.read(name)), size * size * 4)
-                fire = archive.read(prefix + "assets/ui/fire.svg.128.gray.rgba")
-                self.assertTrue(any(fire[3::4]))
-                self.assertEqual(fire[0::4], fire[1::4])
-                self.assertEqual(fire[1::4], fire[2::4])
-                self.assertLess(sum(len(archive.read(name)) for name in rasters), 900 * 1024)
+                expected_rasters = {prefix + f"assets/staunty/{color}{piece}.svg.{size}.rgba": size
+                                    for color in "wb" for piece in "PNBRQK" for size in (90, 32, 60, 21)}
+                for name in ("success", "promotion", "fire", "mate", "check", "puzzle-success", "puzzle-failure"):
+                    expected_rasters[prefix + f"assets/ui/{name}.svg.128.rgba"] = 128
+                for name in ("fire", "puzzle-success", "puzzle-failure"):
+                    gray_path = prefix + f"assets/ui/{name}.svg.128.gray.rgba"
+                    expected_rasters[gray_path] = 128
+                    pixels = archive.read(gray_path)
+                    self.assertTrue(any(pixels[3::4]))
+                    self.assertEqual(pixels[0::4], pixels[1::4])
+                    self.assertEqual(pixels[1::4], pixels[2::4])
+                rasters = {entry.filename: entry.file_size for entry in archive.infolist()
+                           if entry.filename.endswith(".rgba")}
+                self.assertEqual(rasters, {name: size * size * 4 for name, size in expected_rasters.items()})
                 self.assertIn(prefix + "assets/ui/twemoji.LICENSE", archive.namelist())
                 self.assertEqual(archive.read(prefix + "vendor/qrcodegen.LICENSE"),
                                  (packager.ROOT / "vendor/qrcodegen.LICENSE").read_bytes())

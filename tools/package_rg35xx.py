@@ -10,8 +10,10 @@ import zipfile
 from contextlib import closing
 
 if __package__:
+    from .package_artwork import raster_assets
     from .puzzle_db import APPLICATION_ID, SCHEMA_VERSION
 else:
+    from package_artwork import raster_assets
     from puzzle_db import APPLICATION_ID, SCHEMA_VERSION
 
 
@@ -60,20 +62,13 @@ def package(build, output, rasterizer, source_archive, catalog=None):
         files[PAYLOAD + "engines/" + name] = build / "engines" / name
     for path in (ROOT / "assets").rglob("*"):
         relative = path.relative_to(ROOT)
-        if path.is_file() and not any(part.startswith(".") for part in relative.parts) and path.suffix.lower() != ".mp3":
+        if (path.is_file() and path.suffix.lower() not in (".mp3", ".svg") and
+                not any(part.startswith(".") for part in relative.parts)):
             files[PAYLOAD + relative.as_posix()] = path
     for path in (ROOT / "vendor").glob("*.LICENSE"):
         files[PAYLOAD + "vendor/" + path.name] = path
 
-    rasters = {}
-    for color in "wb":
-        for piece in "PNBRQK":
-            name = f"assets/staunty/{color}{piece}.svg"
-            for size in (60, 21):
-                data = subprocess.check_output([str(rasterizer.resolve()), str(ROOT / name), str(size), "color"])
-                if len(data) != size * size * 4:
-                    raise ValueError(f"Incorrect raster dimensions: {name} ({size}px)")
-                rasters[PAYLOAD + f"{name}.{size}.rgba"] = data
+    rasters = raster_assets(ROOT, rasterizer)
 
     executables = {APPS + "PocketChess.sh", PAYLOAD + "pocket-chess", PAYLOAD + "engines/stockfish-11"}
     missing = [str(path) for path in files.values() if not path.is_file()]
@@ -90,7 +85,7 @@ def package(build, output, rasterizer, source_archive, catalog=None):
             with path.open("rb") as source, archive.open(entry, "w") as member:
                 shutil.copyfileobj(source, member)
         for target, pixels in sorted(rasters.items()):
-            archive.writestr(target, pixels)
+            archive.writestr(PAYLOAD + target, pixels)
 
 
 def main():

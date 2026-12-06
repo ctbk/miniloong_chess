@@ -1,9 +1,9 @@
+import os
 import struct
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
 
 from tools import package_rg35xx as packager
 from tools.puzzle_db import tsv_rows, write_database
@@ -11,10 +11,6 @@ from tools.puzzle_db import tsv_rows, write_database
 
 class RG35XXPackageTests(unittest.TestCase):
     def test_stock_package_layout(self):
-        def rasterize(command):
-            size = int(command[-2])
-            return bytes(size * size * 4)
-
         with tempfile.TemporaryDirectory() as folder:
             build = Path(folder)
             elf = bytearray(64)
@@ -30,8 +26,8 @@ class RG35XXPackageTests(unittest.TestCase):
             write_database(tsv_rows(packager.ROOT / "data/sample.tsv"), catalog)
 
             output = build / "stock.zip"
-            with patch.object(packager.subprocess, "check_output", side_effect=rasterize):
-                packager.package(build, output, build / "render-assets", source)
+            rasterizer = Path(os.environ.get("POCKET_ASSET_RASTERIZER", packager.ROOT / "build/native/render-assets"))
+            packager.package(build, output, rasterizer, source)
 
             with zipfile.ZipFile(output) as archive:
                 entries = archive.namelist()
@@ -49,5 +45,12 @@ class RG35XXPackageTests(unittest.TestCase):
                 self.assertEqual(archive.read(payload + "data/puzzles.sqlite3"), catalog.read_bytes())
                 for name in packager.ENGINE_FILES:
                     self.assertIn(payload + "engines/" + name, entries)
-                rasters = [archive.getinfo(name) for name in entries if name.endswith(".rgba")]
-                self.assertEqual(sorted(entry.file_size for entry in rasters), [21 * 21 * 4] * 12 + [60 * 60 * 4] * 12)
+                self.assertFalse(any(name.lower().endswith(".svg") for name in entries))
+                for size in (21, 32, 60, 90):
+                    pieces = [entry for entry in archive.infolist()
+                              if "/staunty/" in entry.filename and entry.filename.endswith(f".svg.{size}.rgba")]
+                    self.assertEqual([entry.file_size for entry in pieces], [size * size * 4] * 12)
+                for name in ("fire", "puzzle-success", "puzzle-failure"):
+                    pixels = archive.read(payload + f"assets/ui/{name}.svg.128.gray.rgba")
+                    self.assertEqual(len(pixels), 128 * 128 * 4)
+                    self.assertTrue(any(pixels[3::4]))

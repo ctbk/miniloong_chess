@@ -11,8 +11,10 @@ import re
 import os
 import subprocess
 if __package__:
+    from .package_artwork import raster_assets
     from .puzzle_db import APPLICATION_ID, SCHEMA_VERSION
 else:
+    from package_artwork import raster_assets
     from puzzle_db import APPLICATION_ID, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,23 +68,7 @@ def package(binary, output, catalog=None, engine_dir=None, rasterizer=None):
     if not rasterizer.is_file():
         raise ValueError("Missing host asset rasterizer; build render-assets in a native CMake build "
                          "and pass --rasterizer FILE (default: build/native/render-assets)")
-    rasters = raster_assets(rasterizer)
-    _write_package(binary, output, catalog, engine_dir, rasters)
-
-
-def raster_assets(rasterizer):
-    """Generate all textures at the exact sizes used by View, without new dependencies."""
-    specs = [(f"staunty/{color}{piece}.svg", 90, False) for color in "wb" for piece in "PNBRQK"]
-    specs += [(f"ui/{name}.svg", 128, False) for name in ("success", "promotion", "fire", "mate", "check", "puzzle-success", "puzzle-failure")]
-    specs += [("ui/fire.svg", 128, True)]
-    rasters = {}
-    for name, size, gray in specs:
-        pixels = subprocess.check_output([str(rasterizer.resolve()), str(ROOT / "assets" / name),
-                                          str(size), "gray" if gray else "color"])
-        if len(pixels) != size * size * 4:
-            raise ValueError(f"Invalid generated raster: {name}")
-        rasters[f"assets/{name}.{size}" + (".gray.rgba" if gray else ".rgba")] = pixels
-    return rasters
+    _write_package(binary, output, catalog, engine_dir, raster_assets(ROOT, rasterizer))
 
 
 def _write_package(binary, output, catalog, engine_dir, rasters):
@@ -108,7 +94,7 @@ def _write_package(binary, output, catalog, engine_dir, rasters):
     for name in ("stockfish-11", "COPYING.txt", "corresponding-source.tar.gz", "README.md", "build-info.json", "SHA256SUMS"):
         files["engines/" + name] = engine_dir / name
     for path in (ROOT / "assets").rglob("*"):
-        if path.is_file() and path.suffix.lower() != ".mp3":
+        if path.is_file() and path.suffix.lower() not in (".mp3", ".svg"):
             files[path.relative_to(ROOT).as_posix()] = path
     for path in (ROOT / "vendor").glob("*.LICENSE"):
         files[path.relative_to(ROOT).as_posix()] = path

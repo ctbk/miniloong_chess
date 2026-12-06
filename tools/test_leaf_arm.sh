@@ -50,18 +50,22 @@ chmod +x run-app pocket-chess
 cd /work
 SDL_VIDEODRIVER=dummy build/leaf-arm-test/run-app --handheld --software --smoke-test
 build/leaf-arm-test/run-app --validate-db "$TEST_ROOT/packaged.sqlite3"
-# Tests that shell out to `make` need an interpreter with sqlite3; the
-# toolchain's PATH python3 lacks it, unlike the SDK host python.
-POCKET_CHESS_BINARY=build/leaf-arm-test/run-app \
-    POCKET_CHESS_FULL_TESTS=1 \
-    POCKET_CHESS_ARTIFACTS=build/leaf-arm-test/test-artifacts \
-    PYTHON=/usr/bin/python3 \
-    /usr/bin/python3 -m unittest discover -s tests -p 'test_*.py' -v
-# Core tests are also compiled for ARM and executed with the SDK runtime.
-# CMake requires a complete engine export for every build, tests included.
 cmake -S . -B "$TEST_ROOT/unit-build" -DCMAKE_TOOLCHAIN_FILE="$CMAKE_TOOLCHAIN_FILE" \
     -DPOCKET_ENGINE_DIR=/stockfish-export \
     -DPython3_EXECUTABLE=/usr/bin/python3 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DPOCKET_FULL_TESTS=ON
+cmake --build "$TEST_ROOT/unit-build" --target render-assets --parallel 4
+cat > "$TEST_ROOT/run-rasterizer" <<EOF
+#!/bin/sh
+exec "$SYSROOT/lib/ld-linux-aarch64.so.1" --library-path "$SYSROOT/lib:$SYSROOT/usr/lib" "$TEST_ROOT/unit-build/render-assets" "\$@"
+EOF
+chmod +x "$TEST_ROOT/run-rasterizer"
+# Use the SDK host Python for sqlite3 and the ARM rasterizer for packaging tests.
+POCKET_CHESS_BINARY=build/leaf-arm-test/run-app \
+    POCKET_CHESS_FULL_TESTS=1 \
+    POCKET_CHESS_ARTIFACTS=build/leaf-arm-test/test-artifacts \
+    POCKET_ASSET_RASTERIZER="$TEST_ROOT/run-rasterizer" \
+    PYTHON=/usr/bin/python3 \
+    /usr/bin/python3 -m unittest discover -s tests -p 'test_*.py' -v
 cmake --build "$TEST_ROOT/unit-build" --target test-core test-game test-more test-window-events test-database test-controller test-idle --parallel 4
 "$SYSROOT/lib/ld-linux-aarch64.so.1" --library-path "$SYSROOT/lib:$SYSROOT/usr/lib" "$TEST_ROOT/unit-build/test-core"
 "$SYSROOT/lib/ld-linux-aarch64.so.1" --library-path "$SYSROOT/lib:$SYSROOT/usr/lib" "$TEST_ROOT/unit-build/test-game"

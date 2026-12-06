@@ -34,9 +34,9 @@ rasterize an ASCII glyph atlas at the drawable resolution; no system fonts or
 SDL_ttf dependency are required. The sidebar, Options screens, subscreens and
 confirmation dialogs all use this font, with separate cached body, row and title sizes.
 
-The original SVGs are bundled unchanged. Leaf and RG35XX packaging also include RGBA
-rasterizations generated with NanoSVG for direct texture loading; desktop runs
-without these generated assets rasterize the originals at runtime. Rasterized
+The original SVGs stay unchanged in the corresponding source. Leaf and RG35XX
+ship RGBA artwork generated with NanoSVG, not loose runtime SVGs. Source-tree
+runs without generated assets rasterize the originals at runtime. Rasterized
 Staunty artwork retains the same CC BY-NC-SA 4.0 attribution and license.
 The 640×480 drawable uses 60×60 rasters on the main board and separate 21×21
 rasters for the History puzzle preview, instead of the default 90×90 and 32×32.

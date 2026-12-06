@@ -60,6 +60,8 @@ bool StaticLayer::draw(SDL_Renderer* renderer, const SDL_Rect& bounds, const SDL
 }
 
 void setAppIcon(SDL_Window* window, const std::string& pawnPath) {
+    if (!std::ifstream(pawnPath))
+        return;
     auto pixels = pocket::appIconPixels(pawnPath);
     constexpr int size = pocket::appIconSize;
     auto* surface = SDL_CreateRGBSurfaceWithFormatFrom(pixels.data(), size, size, 32, size * 4, SDL_PIXELFORMAT_RGBA32);

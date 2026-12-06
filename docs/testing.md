@@ -240,7 +240,8 @@ of the packaged catalog, and ARM-compiled core/game/controller/database/idle tes
 uses the catalog extracted from the ZIP. Integration tests build isolated SQLite
 fixtures from the repository's ten TSV source rows, assets, and replay fixtures.
 The UI suite solves all ten puzzles via both input paths and checks rendering,
-animations, promotion, rejection, cursor behavior, and profiles.
+animations, promotion, rejection, cursor behavior, and profiles. Packaging tests
+use a rasterizer built for the VM, not the host's `build/native/render-assets`.
 
 The production SDK SDL 2.28.5 enables KMSDRM but not a headless backend. The script
 downloads the matching SDL 2.28.5 source, verifies its Buildroot-published SHA-256,

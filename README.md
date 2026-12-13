@@ -1,6 +1,6 @@
 # Pocket Chess
 
-Offline, D-pad-first chess puzzles for the **Miniloong Pocket One**.
+Offline, D-pad-first chess puzzles for the **Miniloong Pocket One** and **Anbernic RG35XX Plus/2024**.
 
 ## Install on Miniloong Pocket One
 

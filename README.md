@@ -1,25 +1,8 @@
 # Pocket Chess
 
-Offline, D-pad-first chess puzzles for the **Miniloong Pocket One** and **Anbernic RG35XX Plus/2024**.
-
-## Install on Miniloong Pocket One
-
-1. Download the [Pocket Chess v0.4.0 PAK ZIP](https://github.com/ctbk/miniloong_chess/releases/download/v0.4.0/PocketChess-v0.4.0.mlp1.pak.zip).
-2. Extract the ZIP at the root of the SD card so the app is at
-   `Apps/mlp1/PocketChess.pak/`. Transfer the files over Wi-Fi with
-   CentralScrutinizer, or power off the handheld and copy them directly to the card.
-3. Once installed, open **Apps → Pocket Chess**.
-
-Tested on the Miniloong Pocket One with Leaf 0.7.0. See the
-[handheld guide](docs/hardware-test.md) to update, uninstall, or troubleshoot.
-
-## Anbernic RG35XX 2024
-
-See the [RG35XX stock firmware guide](docs/rg35xx.md) to build and install a
-separate ZIP for the H700 RG35XX 2024 (tested on stock V1.2.4). On that build,
-**Menu** opens Options and **Select** or **Start** quits.
-
-## Screenshots
+Solve chess puzzles offline with the D-pad on your **Miniloong Pocket One** or
+**Anbernic RG35XX 2024**. Both handheld downloads include **1,002,000 Lichess
+puzzles** and **Stockfish 11**.
 
 <p>
   <a href="docs/images/board.jpg"><img src="docs/images/board.jpg" width="240" alt="Puzzle board with controller hints"></a>
@@ -27,11 +10,38 @@ separate ZIP for the H700 RG35XX 2024 (tested on stock V1.2.4). On that build,
   <a href="docs/images/rating.jpg"><img src="docs/images/rating.jpg" width="240" alt="Puzzle rating screen"></a>
 </p>
 
+- **Adaptive difficulty:** Solve puzzles matched to your rating, or filter by rating or theme.
+- **Stockfish analysis:** Compare a wrong move with the solution or play on from the resulting position.
+- **Puzzle Streak:** See how many puzzles you can solve in a row.
+- **Activity:** Track your rating, review missed puzzles, and see how you perform by theme.
+
+## Install on Miniloong Pocket One
+
+1. Download the [Pocket Chess v0.5.0 Leaf PAK](https://github.com/ctbk/miniloong_chess/releases/download/v0.5.0/PocketChess-v0.5.0.mlp1.pak.zip).
+2. Extract the ZIP at the root of the SD card so the app is at
+   `Apps/mlp1/PocketChess.pak/`. Transfer the files over Wi-Fi with
+   CentralScrutinizer, or power off the handheld and copy them directly to the card.
+3. In Leaf, open **Apps → Pocket Chess**.
+
+Requires Leaf 0.7.0 or newer. See the [handheld guide](docs/hardware-test.md)
+to update, uninstall, or troubleshoot.
+
+## Anbernic RG35XX 2024
+
+1. Download the [Pocket Chess v0.5.0 RG35XX stock ZIP](https://github.com/ctbk/miniloong_chess/releases/download/v0.5.0/PocketChess-v0.5.0-rg35xx-stock.zip).
+2. Power off the handheld and extract the ZIP at the root of the SD card.
+   Merge the `Roms` folder with the one already on the card.
+3. Open **App Center → APPS**, choose the card slot (**02** for TF2), and launch **PocketChess**.
+
+Tested on the RG35XX 2024 (H700) with stock firmware V1.2.4. The **RG35XX Plus**
+and custom firmware are unverified. On this port, **Menu** opens Options and
+**Select** or **Start** quits. See the [RG35XX guide](docs/rg35xx.md) for updates,
+troubleshooting, and build instructions.
+
 ## Playing Pocket Chess
 
-Use **Options** to switch between adaptive and random puzzle selection, filter by
-rating or theme, revisit puzzles you’ve failed, or try **Puzzle Streak**.
-**Activity** shows your calendar, rating, performance by theme, and puzzle history.
+In **Options**, choose adaptive or random puzzles, set filters, revisit missed
+puzzles, or start **Puzzle Streak**. Open **Activity** for your calendar and puzzle history.
 
 A legal wrong move or a confirmed hint or solution reveal counts as a failed
 attempt. An illegal destination does not. If you quit with a clean, unfinished
